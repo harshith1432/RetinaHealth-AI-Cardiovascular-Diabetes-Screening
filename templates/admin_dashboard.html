@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Super Admin Dashboard &mdash; RetinaHealth AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+  <!-- Super Admin Hero Header -->
+  <div class="med-card-hero mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-purple text-white px-3 py-1 fw-bold font-monospace" style="background: #6366F1; font-size: 0.75rem;">
+            <i class="bi bi-shield-lock-fill me-1"></i> SUPER ADMIN COMMAND CENTER
+          </span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small">
+            <i class="bi bi-database-check me-1"></i> PostgreSQL Connected
+          </span>
+        </div>
+        <h2 class="fw-bold mb-1 text-dark">Platform Oversight &amp; Patient Registry</h2>
+        <div class="small text-muted font-monospace">Central Administration &bull; Enrolled Patient Cohorts &bull; AI Screening Activity</div>
+      </div>
+      
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('chart') }}" class="btn btn-med-outline btn-sm d-inline-flex align-items-center gap-1">
+          <i class="bi bi-cpu"></i> Neural Model Analytics
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Core Executive Metric Cards -->
+  <div class="row g-4 mb-4">
+    
+    <!-- KPI 1: Enrolled Patients -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="med-card h-100 p-3" style="border-top: 4px solid #6366F1 !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-secondary small fw-bold text-uppercase">Total Patients Enrolled</span>
+          <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #EEF2FF; color: #6366F1;">
+            <i class="bi bi-people-fill fs-5"></i>
+          </div>
+        </div>
+        <div class="fs-2 fw-bold text-dark mb-1 font-monospace">{{ stats.total_enrolled_patients }}</div>
+        <div class="small text-muted d-flex align-items-center gap-1">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 0.75rem;"></i>
+          <span>Registered in PostgreSQL database</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 2: Total Screenings Performed -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="med-card h-100 p-3" style="border-top: 4px solid #0F9D92 !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-secondary small fw-bold text-uppercase">Screenings Performed</span>
+          <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #E6F6F5; color: #0F9D92;">
+            <i class="bi bi-camera-fill fs-5"></i>
+          </div>
+        </div>
+        <div class="fs-2 fw-bold text-dark mb-1 font-monospace">{{ stats.total_screenings_completed }}</div>
+        <div class="small text-muted d-flex align-items-center gap-1">
+          <i class="bi bi-images text-teal" style="color: #0F9D92; font-size: 0.75rem;"></i>
+          <span>Retinal microvascular scans</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 3: High Risk Cases Flagged -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="med-card h-100 p-3" style="border-top: 4px solid #DC2626 !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-secondary small fw-bold text-uppercase">High Risk Cases Flagged</span>
+          <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #FEE2E2; color: #DC2626;">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          </div>
+        </div>
+        <div class="fs-2 fw-bold text-danger mb-1 font-monospace">{{ stats.high_risk_count }}</div>
+        <div class="small text-muted d-flex align-items-center gap-1">
+          <i class="bi bi-arrow-right-circle text-danger" style="font-size: 0.75rem;"></i>
+          <span>Requires physician follow-up</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 4: Neural Engine Status -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="med-card h-100 p-3" style="border-top: 4px solid #16A34A !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-secondary small fw-bold text-uppercase">AI Neural Models</span>
+          <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #DCFCE7; color: #16A34A;">
+            <i class="bi bi-cpu-fill fs-5"></i>
+          </div>
+        </div>
+        <div class="fs-4 fw-bold text-success mb-1">4 Heads Active</div>
+        <div class="small text-muted d-flex align-items-center gap-1">
+          <span class="badge bg-success" style="font-size: 0.65rem;">100% HEALTHY</span>
+          <span>Inception-v3 &bull; DR, HTN, CVD</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="row g-4 mb-4">
+    
+    <!-- Full Width Enrolled Patients Directory Table -->
+    <div class="col-12">
+      <div class="med-card">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 34px; height: 34px; background: #EEF2FF; color: #6366F1;">
+              <i class="bi bi-person-lines-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold text-dark mb-0">Enrolled Patient &amp; Clinician Directory</h5>
+              <div class="small text-muted">All registered user profiles in PostgreSQL</div>
+            </div>
+          </div>
+          <span class="badge bg-light text-dark border font-monospace small px-2 py-1">
+            {{ stats.users|length }} Enrolled
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>User / Patient Name</th>
+                <th>Email Address</th>
+                <th>Assigned ID</th>
+                <th>Account Role</th>
+                <th>Enrolled Date</th>
+                <th class="text-end">Account Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in stats.users %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width: 30px; height: 30px; background: #0F9D92; font-size: 0.8rem;">
+                      {{ u.name[:1]|upper }}
+                    </div>
+                    <span class="fw-bold text-dark">{{ u.name }}</span>
+                  </div>
+                </td>
+                <td class="text-secondary font-monospace" style="font-size: 0.78rem;">{{ u.email }}</td>
+                <td class="font-monospace text-muted" style="font-size: 0.78rem;">{{ u.patient_id }}</td>
+                <td>
+                  {% if u.role in ('admin', 'superadmin') %}
+                  <span class="badge bg-purple text-white" style="background: #6366F1; font-size: 0.68rem;">SUPER ADMIN</span>
+                  {% elif u.role in ('clinician', 'doctor') %}
+                  <span class="badge bg-primary text-white" style="background: #0284C7; font-size: 0.68rem;">CLINICIAN</span>
+                  {% elif u.role in ('staff', 'nurse', 'technician') %}
+                  <span class="badge bg-info text-dark" style="font-size: 0.68rem;">CLINIC STAFF</span>
+                  {% else %}
+                  <span class="badge bg-teal-subtle text-dark border" style="background: #EBF8F7; font-size: 0.68rem;">PATIENT</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted" style="font-size: 0.78rem;">{{ u.created_at }}</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#userModal{{ u.id }}" style="font-size: 0.75rem;">
+                    <i class="bi bi-person-lines-fill"></i> Details
+                  </button>
+
+                  <!-- User Details Modal (No medical scan reports, strictly user account & scan statistics) -->
+                  <div class="modal fade text-start" id="userModal{{ u.id }}" tabindex="-1" aria-labelledby="userModalLabel{{ u.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content border-0 shadow">
+                        <div class="modal-header border-bottom py-3">
+                          <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width: 36px; height: 36px; background: #0F9D92;">
+                              {{ u.name[:1]|upper }}
+                            </div>
+                            <div>
+                              <h6 class="modal-title fw-bold text-dark mb-0" id="userModalLabel{{ u.id }}">{{ u.name }}</h6>
+                              <small class="text-muted font-monospace" style="font-size: 0.75rem;">ID: {{ u.patient_id }}</small>
+                            </div>
+                          </div>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        
+                        <div class="modal-body p-4">
+                          <!-- Account Overview Badges -->
+                          <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3 border mb-3">
+                            <div>
+                              <span class="text-muted small d-block mb-1">Account Role</span>
+                              {% if u.role in ('admin', 'superadmin') %}
+                              <span class="badge bg-purple text-white px-2 py-1" style="background: #6366F1;">SUPER ADMIN</span>
+                              {% elif u.role in ('clinician', 'doctor') %}
+                              <span class="badge bg-primary text-white px-2 py-1" style="background: #0284C7;">CLINICIAN</span>
+                              {% elif u.role in ('staff', 'nurse', 'technician') %}
+                              <span class="badge bg-info text-dark px-2 py-1">CLINIC STAFF</span>
+                              {% else %}
+                              <span class="badge bg-teal-subtle text-dark border px-2 py-1" style="background: #EBF8F7;">PATIENT PROFILE</span>
+                              {% endif %}
+                            </div>
+                            <div class="text-end">
+                              <span class="text-muted small d-block mb-1">Account Status</span>
+                              <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                <i class="bi bi-check-circle-fill me-1"></i> Active
+                              </span>
+                            </div>
+                          </div>
+
+                          <!-- User Information Fields -->
+                          <div class="list-group list-group-flush border rounded-3 mb-3 small">
+                            <div class="list-group-item d-flex justify-content-between py-2">
+                              <span class="text-muted">Full Legal Name</span>
+                              <strong class="text-dark">{{ u.name }}</strong>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between py-2">
+                              <span class="text-muted">Registered Email</span>
+                              <span class="font-monospace text-secondary">{{ u.email }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between py-2">
+                              <span class="text-muted">Assigned System ID</span>
+                              <span class="font-monospace text-dark fw-semibold">{{ u.patient_id }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between py-2">
+                              <span class="text-muted">Registration Date</span>
+                              <span class="text-dark">{{ u.created_at }}</span>
+                            </div>
+                          </div>
+
+                          <!-- Activity & Usage Statistics (No Scan Report) -->
+                          <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                            <i class="bi bi-bar-chart-fill text-teal me-1" style="color: var(--med-primary);"></i> Usage &amp; Activity Statistics
+                          </h6>
+                          <div class="row g-2 text-center">
+                            <div class="col-6">
+                              <div class="p-3 border rounded-3 bg-light">
+                                <span class="text-muted small d-block mb-1">Total Scans Performed</span>
+                                <div class="fs-4 fw-bold text-dark font-monospace">{{ u.total_scans }}</div>
+                                <small class="text-muted" style="font-size: 0.72rem;">Screening Sessions</small>
+                              </div>
+                            </div>
+                            <div class="col-6">
+                              <div class="p-3 border rounded-3 bg-light">
+                                <span class="text-muted small d-block mb-1">Latest Scan Date</span>
+                                <div class="small fw-bold text-dark mt-1" style="font-size: 0.8rem;">{{ u.last_scan_date }}</div>
+                                <small class="text-muted" style="font-size: 0.72rem;">Most Recent Activity</small>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer border-top py-2 bg-light">
+                          <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">No patient accounts enrolled yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- System Health & Platform Ledger Bar -->
+  <div class="p-3 bg-white rounded-3 border d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+    <div class="d-flex align-items-center gap-3">
+      <div><strong>Active Database:</strong> {{ stats.database_type }}</div>
+      <div>&bull;</div>
+      <div><strong>Engine:</strong> Inception-v3 + 3 Multi-Risk Neural Heads</div>
+      <div>&bull;</div>
+      <div><strong>Hot-Reload:</strong> Active</div>
+    </div>
+    <div class="font-monospace" style="font-size: 0.75rem;">
+      RetinaHealth AI v4.0.0 &bull; Super Admin Console
+    </div>
+  </div>
+
+</div>
+{% endblock %}

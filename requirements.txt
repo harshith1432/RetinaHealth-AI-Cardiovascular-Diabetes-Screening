@@ -1,0 +1,27 @@
+# Core Web Framework & Security
+Flask>=2.3.0
+Werkzeug>=2.3.0
+python-dotenv>=1.0.0
+
+# Scientific Computing & Machine Learning
+numpy>=1.23.0,<2.0.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+
+# Deep Learning Framework
+tensorflow>=2.12.0
+
+# Computer Vision & Image Processing
+Pillow>=9.5.0
+matplotlib>=3.7.0
+
+# Database Connectivity (PostgreSQL)
+psycopg2-binary>=2.9.5
+
+# Utilities & PDF Generation Engine
+python-dateutil>=2.8.2
+reportlab>=4.0.0
+
+# Production WSGI Servers
+waitress>=2.1.2
+gunicorn>=21.2.0; platform_system != "Windows"

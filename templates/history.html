@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Screening History &mdash; RetinaHealth AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+  <!-- Header Card -->
+  <div class="med-card-hero mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div>
+        <span class="med-role-badge mb-2 d-inline-block">CLINICAL RECORDS</span>
+        <h2 class="fw-bold mb-1 text-dark">Screening History &amp; Archived Reports</h2>
+        <div class="small text-muted">
+          Archived Patient Analyses &bull; Search and retrieve past patient screening sessions and printable reports.
+        </div>
+      </div>
+      <div>
+        <a href="{{ url_for('index') }}" class="btn btn-med-primary d-inline-flex align-items-center gap-2">
+          <i class="bi bi-plus-circle"></i> Start New Screening
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="med-card mb-4">
+    <form method="GET" action="{{ url_for('history_page') }}" class="row g-3 align-items-center">
+      <div class="col-md-9">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" class="form-control med-input border-start-0" placeholder="Search by Patient ID, Record ID, or Risk Category..." value="{{ search_query or '' }}">
+        </div>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-med-primary flex-grow-1">
+          <i class="bi bi-filter"></i> Search
+        </button>
+        {% if search_query %}
+        <a href="{{ url_for('history_page') }}" class="btn btn-med-outline">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- History Records Card -->
+  <div class="med-card mb-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+      <div>
+        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-archive text-teal me-2" style="color: var(--med-primary);"></i> Screening Audit Ledger</h5>
+        <small class="text-muted">Total archived records: <strong>{{ total_records }}</strong></small>
+      </div>
+      {% if total_pages > 0 %}
+      <span class="badge bg-light text-dark border small px-2 py-1">Page {{ current_page }} of {{ total_pages }}</span>
+      {% endif %}
+    </div>
+
+    {% if records and records|length > 0 %}
+    <!-- Desktop Table View (Matches Section 32) -->
+    <div class="table-responsive d-none d-md-block">
+      <table class="med-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Patient ID</th>
+            <th>Retinal Diagnosis</th>
+            <th>CVD 10-Yr Risk</th>
+            <th>Hypertension</th>
+            <th>Diabetes Risk</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>
+              <span class="small text-muted">{{ r.date_formatted or r.timestamp }}</span>
+            </td>
+            <td>
+              <span class="fw-bold text-dark">{{ r.patient_name or r.patient_id }}</span>
+              <small class="d-block text-muted font-monospace" style="font-size: 0.72rem;">{{ r.patient_id }}</small>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ r.retinal_class or 'Analyzed' }}</span>
+              <small class="d-block text-muted" style="font-size: 0.72rem;">Conf: {{ r.retinal_confidence or 'N/A' }}%</small>
+            </td>
+            <td>
+              {% set cvd_p = r.cvd_probability %}
+              {% if cvd_p is not none %}
+                {% if cvd_p < 10.0 %}
+                  <span class="badge-status-normal">{{ cvd_p }}% (Low)</span>
+                {% elif cvd_p < 20.0 %}
+                  <span class="badge-status-moderate">{{ cvd_p }}% (Moderate)</span>
+                {% else %}
+                  <span class="badge-status-high">{{ cvd_p }}% (High)</span>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-light text-muted border">Evaluated</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="small text-secondary">{{ r.htn_stage or 'Evaluated' }}</span>
+            </td>
+            <td>
+              <span class="small text-secondary">{{ r.diabetes_category or 'Evaluated' }}</span>
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('report_page', prediction_id=r.prediction_id) }}" target="_blank" class="btn btn-med-outline btn-sm">
+                <i class="bi bi-printer me-1" style="color: var(--med-primary);"></i> Report
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile History Card View (Matches Section 33) -->
+    <div class="d-block d-md-none">
+      <div class="row g-3">
+        {% for r in records %}
+        <div class="col-12">
+          <div class="p-3 bg-light rounded-3 border">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span class="fw-bold text-dark font-monospace">{{ r.patient_id }}</span>
+                <small class="text-muted d-block" style="font-size: 0.74rem;">{{ r.date_formatted or r.timestamp }}</small>
+              </div>
+              <a href="{{ url_for('report_page', prediction_id=r.prediction_id) }}" target="_blank" class="btn btn-med-primary btn-sm py-1 px-2">
+                <i class="bi bi-printer me-1"></i> Report
+              </a>
+            </div>
+            <div class="row g-2 small text-muted">
+              <div class="col-6">
+                <strong>Retina:</strong> {{ r.retinal_class or 'Analyzed' }}
+              </div>
+              <div class="col-6">
+                <strong>CVD:</strong> {{ r.cvd_probability ~ '%' if r.cvd_probability is not none else 'Evaluated' }}
+              </div>
+              <div class="col-6">
+                <strong>HTN:</strong> {{ r.htn_stage or 'Evaluated' }}
+              </div>
+              <div class="col-6">
+                <strong>Diabetes:</strong> {{ r.diabetes_category or 'Evaluated' }}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-3">
+      <div class="small text-muted">
+        Showing page <strong>{{ current_page }}</strong> of <strong>{{ total_pages }}</strong>
+      </div>
+      <div class="d-flex gap-2">
+        {% if current_page > 1 %}
+        <a href="{{ url_for('history_page', page=current_page-1, q=search_query) }}" class="btn btn-med-outline btn-sm">
+          <i class="bi bi-chevron-left me-1"></i> Previous
+        </a>
+        {% endif %}
+        {% if current_page < total_pages %}
+        <a href="{{ url_for('history_page', page=current_page+1, q=search_query) }}" class="btn btn-med-outline btn-sm">
+          Next <i class="bi bi-chevron-right ms-1"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State (Matches Section 34) -->
+    <div class="text-center py-5">
+      <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 54px; height: 54px; background: var(--med-bg); color: var(--med-muted);">
+        <i class="bi bi-inbox fs-3"></i>
+      </div>
+      <h5 class="fw-bold text-dark mb-1">No screening records yet</h5>
+      <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
+        {% if search_query %}
+        No screening records matched your search query "<strong>{{ search_query }}</strong>".
+        {% else %}
+        Start your first retinal health screening session to see results and printable reports here.
+        {% endif %}
+      </p>
+      <a href="{{ url_for('index') }}" class="btn btn-med-primary">
+        <i class="bi bi-plus-circle me-1"></i> Start Screening
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

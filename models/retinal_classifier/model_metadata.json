@@ -1,0 +1,19 @@
+{
+  "model_name": "retinal_classifier",
+  "display_title": "Diabetic Retinopathy 5-Stage Inception-v3 Classifier",
+  "version": "4.0.0",
+  "backbone": "Inception-v3 Frozen Graph",
+  "model_file": "retrained_graph.pb",
+  "classes": [
+    "Grade 0: Normal",
+    "Grade 1: Mild NPDR",
+    "Grade 2: Moderate NPDR",
+    "Grade 3: Severe NPDR",
+    "Grade 4: PDR"
+  ],
+  "explainability": "Grad-CAM Attention Heatmap (import/mixed_10/join:0)",
+  "accuracy": 61.08,
+  "macro_auc": 0.8701,
+  "macro_sensitivity": 65.12,
+  "macro_specificity": 89.89
+}

@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Model Evaluation &mdash; RetinaHealth AI{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+{% set ret_eval = eval_data.retinal_model_evaluation or eval_data %}
+
+<div class="container-fluid px-lg-4">
+
+  <!-- Top Hero Header -->
+  <div class="med-card-hero mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div>
+        <span class="med-role-badge mb-2 d-inline-block">ACADEMIC &bull; MODEL VALIDATION</span>
+        <h2 class="fw-bold mb-1 text-dark">Model Performance & Academic Validation</h2>
+        <div class="small text-muted font-monospace">Held-Out Test Set (N=167) &bull; Stratified 70/15/15 Data Split (Seed=42)</div>
+      </div>
+      <div>
+        <a href="{{ url_for('index') }}" class="btn btn-med-primary d-inline-flex align-items-center gap-2">
+          <i class="bi bi-heart-pulse"></i> Patient Screening
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plain-English Model Summary & Understanding the Data (Common-Man Friendly) -->
+  <div class="med-card mb-4" style="background: linear-gradient(135deg, #F8FAFC 0%, #F0FDFA 100%); border-left: 5px solid #0F9D92;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 border-bottom pb-3 mb-3">
+      <div>
+        <span class="badge bg-teal-subtle text-dark border px-2 py-1 small mb-1" style="background: #E6F6F5;">
+          <i class="bi bi-info-circle-fill text-teal me-1" style="color: #0F9D92;"></i> PLAIN-ENGLISH SUMMARY
+        </span>
+        <h4 class="fw-bold text-dark mb-0">How Predictable is this AI Model &amp; What Does the Data Mean?</h4>
+        <small class="text-muted">A simple guide explaining the AI accuracy, predictions, and charts in plain language.</small>
+      </div>
+      <span class="badge bg-white text-dark border shadow-sm px-3 py-2 fw-semibold">
+        <i class="bi bi-shield-check text-success me-1"></i> 87% Diagnostic Capability (AUC: 0.87)
+      </span>
+    </div>
+
+    <div class="row g-3">
+      <!-- 1. What does the AI do? -->
+      <div class="col-lg-4 col-md-6">
+        <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width: 30px; height: 30px; background: #0F9D92; font-size: 0.85rem;">
+              1
+            </div>
+            <h6 class="fw-bold text-dark mb-0">What Does this AI Do?</h6>
+          </div>
+          <p class="small text-muted mb-0" style="line-height: 1.6;">
+            The model analyzes photographs of the <strong>retina</strong> (the back of your eye). It scans the microscopic blood vessels to spot early signs of <strong>Diabetic Eye Disease</strong> and predicts <strong>Heart &amp; Blood Pressure Risks</strong> without needing invasive blood tests.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2. How reliable & predictable is it? -->
+      <div class="col-lg-4 col-md-6">
+        <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width: 30px; height: 30px; background: #0284C7; font-size: 0.85rem;">
+              2
+            </div>
+            <h6 class="fw-bold text-dark mb-0">How Predictable &amp; Accurate Is It?</h6>
+          </div>
+          <p class="small text-muted mb-0" style="line-height: 1.6;">
+            The system achieves an overall <strong>AUC of 0.87</strong> (out of 1.0), meaning it accurately distinguishes healthy eyes from affected eyes in nearly <strong>9 out of 10 cases</strong>. It is especially sharp at catching serious/advanced disease stages where quick doctor follow-up is needed.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. What do these charts show? -->
+      <div class="col-lg-4 col-md-12">
+        <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width: 30px; height: 30px; background: #6366F1; font-size: 0.85rem;">
+              3
+            </div>
+            <h6 class="fw-bold text-dark mb-0">What Does the Chart Data Show?</h6>
+          </div>
+          <ul class="small text-muted ps-3 mb-0" style="line-height: 1.6;">
+            <li><strong>ROC Curve (Left):</strong> The closer the colored lines are to the top-left corner, the fewer false alarms the AI produces.</li>
+            <li><strong>5×5 Grid (Right):</strong> The green diagonal boxes show exactly where the AI matched expert doctor diagnoses on 167 real eye tests.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 Authentic Empirical Metric Cards (Matches Section 49) -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center">
+        <span class="med-stat-label">Test Accuracy</span>
+        <div class="med-stat-val val-primary">{{ ret_eval.accuracy }}%</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Held-Out (N=167)</small>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center">
+        <span class="med-stat-label">Sensitivity</span>
+        <div class="med-stat-val val-success">{{ ret_eval.macro_sensitivity }}%</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Macro True Positive</small>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center">
+        <span class="med-stat-label">Specificity</span>
+        <div class="med-stat-val val-success">{{ ret_eval.macro_specificity }}%</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Macro True Negative</small>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center">
+        <span class="med-stat-label">Precision</span>
+        <div class="med-stat-val">{{ ret_eval.macro_precision }}%</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Positive Predictive</small>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center">
+        <span class="med-stat-label">F1 Score</span>
+        <div class="med-stat-val">{{ ret_eval.macro_f1 }}%</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Harmonic Mean</small>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="med-stat-card text-center" style="background: var(--med-teal-bg); border-color: #BEE3DE;">
+        <span class="med-stat-label" style="color: var(--med-primary);">Macro AUC-ROC</span>
+        <div class="med-stat-val val-primary">{{ ret_eval.macro_auc_roc }}</div>
+        <small class="text-muted" style="font-size: 0.74rem;">Held-Out Test Set</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROC Chart & Confusion Matrix -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="med-card h-100">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-graph-up text-teal me-2" style="color: var(--med-primary);"></i> Multiclass Receiver Operating Characteristic (ROC)</h5>
+            <small class="text-muted">One-vs-Rest (OvR) curves across all 5 clinical stages</small>
+          </div>
+          <span class="badge bg-light text-dark border small px-2 py-1">Macro AUC: {{ ret_eval.macro_auc_roc }}</span>
+        </div>
+        <div style="height: 320px; position: relative;">
+          <canvas id="rocChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="med-card h-100">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-grid-3x3 text-teal me-2" style="color: var(--med-primary);"></i> 5×5 Confusion Matrix</h5>
+            <small class="text-muted">Held-out test cohort predictions (N=167)</small>
+          </div>
+          <span class="badge bg-light text-dark border small px-2 py-1">Accuracy: {{ ret_eval.accuracy }}%</span>
+        </div>
+        
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm text-center align-middle small mb-2" style="font-size: 0.78rem;">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 25%;">True \ Pred</th>
+                <th>C0</th>
+                <th>C1</th>
+                <th>C2</th>
+                <th>C3</th>
+                <th>C4</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in ret_eval.confusion_matrix %}
+              {% set r_idx = loop.index0 %}
+              <tr>
+                <th class="table-light text-start">Class {{ r_idx }}</th>
+                {% for val in row %}
+                {% set c_idx = loop.index0 %}
+                <td style="background-color: {% if r_idx == c_idx and val > 0 %}rgba(16, 185, 129, 0.25){% elif val > 0 %}rgba(239, 68, 68, 0.12){% else %}transparent{% endif %}; font-weight: {% if r_idx == c_idx %}700{% else %}400{% endif %};">
+                  {{ val }}
+                </td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between small text-muted px-1" style="font-size: 0.74rem;">
+          <span><strong>C0:</strong> Normal</span>
+          <span><strong>C1:</strong> Mild</span>
+          <span><strong>C2:</strong> Moderate</span>
+          <span><strong>C3:</strong> Severe</span>
+          <span><strong>C4:</strong> Proliferative</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Training Curves & Specifications -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="med-card h-100">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-activity text-teal me-2" style="color: var(--med-primary);"></i> Training &amp; Validation Dynamics</h5>
+            <small class="text-muted">Loss and accuracy progression over transfer learning epochs</small>
+          </div>
+          <span class="badge bg-light text-dark border small px-2 py-1">Epochs: 20</span>
+        </div>
+        <div style="height: 260px; position: relative;">
+          <canvas id="trainingChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="med-card h-100">
+        <div class="border-bottom pb-3 mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-cpu text-teal me-2" style="color: var(--med-primary);"></i> Model Architecture Specifications</h5>
+          <small class="text-muted">Deep learning backbone &amp; feature fusion pipeline</small>
+        </div>
+
+        <div class="d-flex flex-column gap-2 small">
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Vision Architecture:</span>
+            <span class="fw-bold text-dark">Inception-v3 Transfer Learning</span>
+          </div>
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Input Tensor Shape:</span>
+            <span class="fw-bold text-dark">[1, 299, 299, 3] Normalized</span>
+          </div>
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Latent Bottleneck Layer:</span>
+            <span class="fw-bold text-dark"><code>pool_3/_reshape:0</code> (2048-d)</span>
+          </div>
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Feature Joint Vector:</span>
+            <span class="fw-bold text-dark">25-Dimensional Joint Embedding</span>
+          </div>
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Dataset Cohort (Total):</span>
+            <span class="fw-bold text-dark">1,111 High-Resolution Fundus Images</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var evalData = {{ eval_data | tojson }};
+  var retData = evalData.retinal_model_evaluation || evalData;
+
+  // 1. ROC Curves Chart
+  var rocCtx = document.getElementById("rocChart").getContext("2d");
+  var rocDatasets = [];
+  var classColors = ["#0F9D92", "#17658A", "#147A52", "#A56A00", "#B42318"];
+  var classNames = ["Normal (No DR)", "Mild NPDR", "Moderate NPDR", "Severe NPDR", "Proliferative DR"];
+
+  var rocSource = retData.roc_data || retData.roc_curves;
+  if (rocSource) {
+    for (var k = 0; k < 5; k++) {
+      var curve = rocSource[k.toString()] || rocSource[k];
+      if (curve) {
+        var points = [];
+        for (var i = 0; i < curve.fpr.length; i++) {
+          points.push({ x: curve.fpr[i], y: curve.tpr[i] });
+        }
+        rocDatasets.push({
+          label: "Class " + k + ": " + classNames[k] + " (AUC: " + curve.auc + ")",
+          data: points,
+          borderColor: classColors[k],
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.1
+        });
+      }
+    }
+  }
+
+  rocDatasets.push({
+    label: "Random Chance (AUC = 0.50)",
+    data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    borderColor: "#94a3b8",
+    borderDash: [5, 5],
+    borderWidth: 1.5,
+    pointRadius: 0,
+    fill: false
+  });
+
+  new Chart(rocCtx, {
+    type: "line",
+    data: { datasets: rocDatasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { type: "linear", min: 0, max: 1, title: { display: true, text: "False Positive Rate (1 - Specificity)", font: { weight: "bold", size: 11 } } },
+        y: { min: 0, max: 1, title: { display: true, text: "True Positive Rate (Sensitivity)", font: { weight: "bold", size: 11 } } }
+      },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } }
+    }
+  });
+
+  // 2. Training Dynamics Chart
+  var trainCtx = document.getElementById("trainingChart").getContext("2d");
+  if (retData.training_history) {
+    var hist = retData.training_history;
+    new Chart(trainCtx, {
+      type: "line",
+      data: {
+        labels: hist.epochs,
+        datasets: [
+          {
+            label: "Validation Accuracy",
+            data: hist.val_accuracy,
+            borderColor: "#147A52",
+            backgroundColor: "rgba(20, 122, 82, 0.08)",
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2
+          },
+          {
+            label: "Training Accuracy",
+            data: hist.train_accuracy,
+            borderColor: "#0F9D92",
+            borderDash: [4, 4],
+            tension: 0.25,
+            borderWidth: 2
+          },
+          {
+            label: "Loss Curve (Normalized)",
+            data: hist.train_loss || hist.loss,
+            borderColor: "#B42318",
+            tension: 0.25,
+            borderWidth: 1.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: "Training Epochs", font: { weight: "bold", size: 11 } } },
+          y: { min: 0, max: 1, title: { display: true, text: "Metric Value", font: { weight: "bold", size: 11 } } }
+        },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

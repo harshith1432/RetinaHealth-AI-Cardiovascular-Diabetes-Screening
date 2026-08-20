@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RetinaHealth AI &mdash; Retinal &amp; Cardiovascular Health Platform{% endblock %}</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Centralized Healthcare Design System CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/healthcare-theme.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Top Healthcare Navigation Header -->
+  <header class="med-header sticky-top">
+    <div class="container-fluid px-lg-4">
+      <div class="d-flex justify-content-between align-items-center">
+        
+        <!-- Brand Emblem & Title -->
+        <a href="{{ url_for('first') }}" class="d-flex align-items-center text-decoration-none gap-2">
+          <div class="med-brand-emblem">
+            <i class="bi bi-eye-fill"></i>
+          </div>
+          <div>
+            <div class="med-brand-title">RetinaHealth <span class="med-brand-ai">AI</span></div>
+            <span class="med-brand-subtitle">RETINAL &amp; CARDIOVASCULAR PLATFORM</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Bar -->
+        <nav class="d-none d-lg-flex med-nav-list">
+          <a href="{{ url_for('first') }}" class="med-nav-item {% if request.path == '/' or request.path == '/first' %}active{% endif %}">
+            <i class="bi bi-house"></i> Home
+          </a>
+
+          {% if current_user %}
+          <!-- Authenticated Role Portal -->
+          {% if current_user.role in ('admin', 'superadmin') %}
+          <a href="{{ url_for('dashboard') }}" class="med-nav-item {% if request.path in ('/dashboard', '/admin', '/admin-dashboard') %}active{% endif %}">
+            <i class="bi bi-shield-lock-fill"></i> Admin Portal
+          </a>
+          {% elif current_user.role in ('clinician', 'doctor') %}
+          <a href="{{ url_for('dashboard') }}" class="med-nav-item {% if request.path in ('/dashboard', '/patient-portal') %}active{% endif %}">
+            <i class="bi bi-hospital"></i> Clinician Portal
+          </a>
+          {% elif current_user.role in ('staff', 'nurse', 'technician') %}
+          <a href="{{ url_for('dashboard') }}" class="med-nav-item {% if request.path in ('/dashboard', '/patient-portal') %}active{% endif %}">
+            <i class="bi bi-person-badge"></i> Staff Portal
+          </a>
+          {% else %}
+          <a href="{{ url_for('dashboard') }}" class="med-nav-item {% if request.path in ('/dashboard', '/patient-portal') %}active{% endif %}">
+            <i class="bi bi-person-vcard"></i> Patient Portal
+          </a>
+          {% endif %}
+          {% else %}
+          <!-- Public Visitor Links -->
+          <a href="{{ url_for('first') }}#how-it-works" class="med-nav-item">
+            <i class="bi bi-info-circle"></i> How It Works
+          </a>
+          <a href="{{ url_for('chart') }}" class="med-nav-item {% if request.path == '/chart' %}active{% endif %}">
+            <i class="bi bi-graph-up-arrow"></i> Model Validation
+          </a>
+          {% endif %}
+        </nav>
+
+        <!-- Right User Area -->
+        <div class="d-flex align-items-center gap-2">
+          {% if current_user %}
+          <!-- Authenticated User Profile & Actions -->
+          <div class="d-none d-sm-flex align-items-center gap-2 me-1">
+            <a href="{{ url_for('profile') }}" class="text-decoration-none text-dark fw-semibold small d-flex align-items-center gap-1">
+              <i class="bi bi-person-circle text-muted fs-6"></i> {{ current_user.name }}
+            </a>
+            {% if current_user.role in ('admin', 'superadmin') %}
+            <span class="badge text-white font-monospace" style="background: #6366F1; font-size: 0.65rem;">SUPER ADMIN</span>
+            {% elif current_user.role in ('clinician', 'doctor') %}
+            <span class="badge text-white font-monospace" style="background: #0284C7; font-size: 0.65rem;">CLINICIAN</span>
+            {% elif current_user.role in ('staff', 'nurse', 'technician') %}
+            <span class="badge bg-info text-dark font-monospace" style="font-size: 0.65rem;">CLINIC STAFF</span>
+            {% else %}
+            <span class="med-role-badge">PATIENT</span>
+            {% endif %}
+          </div>
+          
+          <a href="{{ url_for('settings') }}" class="med-icon-btn d-none d-sm-flex" title="Settings">
+            <i class="bi bi-gear"></i>
+          </a>
+
+          <a href="{{ url_for('logout') }}" class="med-icon-btn" title="Sign Out">
+            <i class="bi bi-box-arrow-right"></i>
+          </a>
+
+          {% else %}
+          <!-- Unauthenticated Public Visitor Actions -->
+          <a href="{{ url_for('login') }}" class="btn btn-med-outline btn-sm px-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+          </a>
+          <a href="{{ url_for('register') }}" class="btn btn-med-primary btn-sm px-3">
+            <i class="bi bi-person-plus me-1"></i> Register
+          </a>
+          {% endif %}
+
+          <!-- Mobile Toggle Button -->
+          <button class="btn btn-sm btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileDrawer">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Off-Canvas Drawer -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileDrawer">
+    <div class="offcanvas-header border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <div class="med-brand-emblem" style="width: 34px; height: 34px; font-size: 1rem;">
+          <i class="bi bi-eye-fill"></i>
+        </div>
+        <div>
+          <div class="med-brand-title fs-6">RetinaHealth <span class="med-brand-ai">AI</span></div>
+          <span class="med-brand-subtitle" style="font-size: 0.6rem;">CLINICAL PLATFORM</span>
+        </div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+      <div class="d-flex flex-column gap-2">
+        <a href="{{ url_for('first') }}" class="med-nav-item {% if request.path == '/' or request.path == '/first' %}active{% endif %}">
+          <i class="bi bi-house me-2"></i> Home
+        </a>
+
+        {% if current_user %}
+        <a href="{{ url_for('dashboard') }}" class="med-nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+          <i class="bi bi-person-vcard me-2"></i> Patient Portal
+        </a>
+        <a href="{{ url_for('index') }}" class="med-nav-item {% if request.path == '/index' %}active{% endif %}">
+          <i class="bi bi-heart-pulse me-2"></i> Screening
+        </a>
+        <a href="{{ url_for('history_page') }}" class="med-nav-item {% if request.path == '/history' %}active{% endif %}">
+          <i class="bi bi-clock-history me-2"></i> History
+        </a>
+        <a href="{{ url_for('chart') }}" class="med-nav-item {% if request.path == '/chart' %}active{% endif %}">
+          <i class="bi bi-graph-up-arrow me-2"></i> Model Evaluation
+        </a>
+        <a href="{{ url_for('upload') }}" class="med-nav-item {% if request.path == '/upload' %}active{% endif %}">
+          <i class="bi bi-diagram-3 me-2"></i> Lesion Clustering
+        </a>
+        <a href="{{ url_for('profile') }}" class="med-nav-item {% if request.path == '/profile' %}active{% endif %}">
+          <i class="bi bi-person me-2"></i> Profile
+        </a>
+        <a href="{{ url_for('settings') }}" class="med-nav-item {% if request.path == '/settings' %}active{% endif %}">
+          <i class="bi bi-gear me-2"></i> Settings
+        </a>
+        {% else %}
+        <a href="{{ url_for('chart') }}" class="med-nav-item {% if request.path == '/chart' %}active{% endif %}">
+          <i class="bi bi-graph-up-arrow me-2"></i> Model Validation
+        </a>
+        <a href="{{ url_for('login') }}" class="med-nav-item {% if request.path == '/login' %}active{% endif %}">
+          <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+        </a>
+        <a href="{{ url_for('register') }}" class="med-nav-item {% if request.path == '/register' %}active{% endif %}">
+          <i class="bi bi-person-plus me-2"></i> Register
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="pt-3 border-top">
+        {% if current_user %}
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="fw-medium small text-dark">{{ current_user.name }}</span>
+          <span class="med-role-badge">{{ current_user.role|upper }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-med-outline w-100 text-center">
+          <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+        </a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-med-primary w-100 text-center mb-2">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+        </a>
+        <a href="{{ url_for('register') }}" class="btn btn-med-outline w-100 text-center">
+          <i class="bi bi-person-plus me-1"></i> Create Account
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main View Content -->
+  <main class="py-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Professional Healthcare Footer with Medical Disclaimer -->
+  <footer class="med-footer">
+    <div class="container-fluid px-lg-4">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="med-brand-emblem" style="width: 28px; height: 28px; font-size: 0.85rem;">
+              <i class="bi bi-eye-fill"></i>
+            </div>
+            <span class="fw-bold text-dark">RetinaHealth AI</span>
+          </div>
+          <p class="small text-muted mb-2">
+            Non-invasive screening system analyzing retinal fundus photographs and clinical biomarkers to estimate cardiovascular, hypertension, and diabetes-related risks.
+          </p>
+          <div class="small text-muted">
+            <span>Version 4.0.0 &bull; Inception-v3 CNN Backbone &bull; Multi-Modal Fusion</span>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="p-3 bg-light rounded-3 border border-warning">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-shield-exclamation text-warning fs-5"></i>
+              <div>
+                <h6 class="fw-bold text-dark mb-1 small">Medical &amp; Academic Disclaimer</h6>
+                <p class="text-muted mb-0 small" style="line-height: 1.45; font-size: 0.78rem;">
+                  This platform provides AI-based screening and risk estimation for research and informational purposes. It does not provide a medical diagnosis and should not replace evaluation by a qualified healthcare professional. All findings must be interpreted alongside standard diagnostic procedures.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 border-top small text-muted">
+        <div>&copy; 2026 RetinaHealth AI &bull; Clinical Screening &amp; Decision Support Platform</div>
+        <div class="d-flex gap-3 mt-2 mt-md-0">
+          <a href="{{ url_for('first') }}" class="text-muted text-decoration-none">Overview</a>
+          <a href="{{ url_for('chart') }}" class="text-muted text-decoration-none">Validation</a>
+          {% if current_user %}
+          <a href="{{ url_for('index') }}" class="text-muted text-decoration-none">Screening</a>
+          <a href="{{ url_for('settings') }}" class="text-muted text-decoration-none">Settings</a>
+          {% else %}
+          <a href="{{ url_for('login') }}" class="text-muted text-decoration-none">Sign In</a>
+          <a href="{{ url_for('register') }}" class="text-muted text-decoration-none">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

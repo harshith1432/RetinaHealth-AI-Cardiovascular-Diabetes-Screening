@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}RetinaHealth AI &mdash; AI-Powered Retinal Health Screening{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+  <!-- Hero Section -->
+  <div class="med-card-hero mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #15243A 0%, #172033 45%, #0F9D92 100%); color: #FFFFFF; border: none; padding: 3.2rem 2.5rem;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);">
+          <i class="bi bi-heart-pulse text-warning"></i>
+          <span class="small fw-semibold text-white text-uppercase" style="letter-spacing: 0.06em; font-size: 0.74rem;">
+            Clinical Deep Learning Screening Platform
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-3 text-white" style="font-size: 2.35rem; line-height: 1.25;">
+          AI-Powered Retinal Health Screening
+        </h1>
+
+        <p class="text-white-50 mb-4 fs-6" style="line-height: 1.65; max-width: 620px;">
+          Analyze digital retinal photographs and clinical biomarkers to estimate <strong>Cardiovascular Disease Risk</strong>, <strong>Hypertension Staging</strong>, and <strong>Diabetes-Related Glycemic Progression</strong> non-invasively.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-light text-dark fw-bold rounded-3 px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-person-vcard text-teal" style="color: var(--med-primary);"></i> Open Patient Portal
+          </a>
+          <a href="{{ url_for('index') }}" class="btn btn-outline-light rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-play-circle-fill"></i> Start Screening
+          </a>
+          {% else %}
+          <a href="{{ url_for('login', next='/index') }}" class="btn btn-light text-dark fw-bold rounded-3 px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-box-arrow-in-right text-teal" style="color: var(--med-primary);"></i> Sign In to Start Screening
+          </a>
+          <a href="{{ url_for('register') }}" class="btn btn-outline-light rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-person-plus"></i> Register New Patient
+          </a>
+          {% endif %}
+          <a href="#how-it-works" class="btn btn-outline-light rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-info-circle"></i> Learn More
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5 text-center">
+        <div class="p-4 rounded-4" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);">
+          <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 70px; height: 70px; background: #FFFFFF; color: var(--med-primary);">
+            <i class="bi bi-eye fs-1"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Microvascular Feature Fusion</h5>
+          <p class="text-white-50 small mb-3">
+            Inception-v3 CNN 2048-d bottleneck latent vectors fused with 14 clinical vitals for comprehensive systemic risk estimation.
+          </p>
+          <div class="d-flex justify-content-center gap-2">
+            <span class="badge bg-white text-dark small border px-2 py-1">14 Biomarkers</span>
+            <span class="badge bg-white text-dark small border px-2 py-1">CAM Heatmaps</span>
+            <span class="badge bg-white text-dark small border px-2 py-1">PDF Reports</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: How It Works -->
+  <div id="how-it-works" class="mb-5">
+    <div class="text-center mb-4">
+      <span class="med-role-badge mb-2 d-inline-block">WORKFLOW</span>
+      <h2 class="fw-bold text-dark mb-1">How Screening Works</h2>
+      <p class="text-muted small mx-auto" style="max-width: 580px;">
+        A simple 4-step workflow connecting patient biomarkers with digital retinal photography.
+      </p>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-3 col-sm-6">
+        <div class="med-card text-center h-100">
+          <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 44px; height: 44px; background: var(--med-teal-bg); color: var(--med-primary);">
+            <i class="bi bi-clipboard-pulse fs-5"></i>
+          </div>
+          <span class="small fw-bold text-muted d-block mb-1">STEP 01</span>
+          <h6 class="fw-bold text-dark mb-2">1. Clinical Information</h6>
+          <p class="small text-muted mb-0">
+            Enter 14 baseline clinical vitals including Age, Blood Pressure, BMI, Fasting Glucose, HbA1c, and History.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="med-card text-center h-100">
+          <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 44px; height: 44px; background: var(--med-teal-bg); color: var(--med-primary);">
+            <i class="bi bi-camera-fill fs-5"></i>
+          </div>
+          <span class="small fw-bold text-muted d-block mb-1">STEP 02</span>
+          <h6 class="fw-bold text-dark mb-2">2. Upload Retinal Image</h6>
+          <p class="small text-muted mb-0">
+            Upload a standard digital retinal fundus photograph (JPG or PNG) for automated quality validation.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="med-card text-center h-100">
+          <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 44px; height: 44px; background: var(--med-teal-bg); color: var(--med-primary);">
+            <i class="bi bi-cpu fs-5"></i>
+          </div>
+          <span class="small fw-bold text-muted d-block mb-1">STEP 03</span>
+          <h6 class="fw-bold text-dark mb-2">3. AI Deep Analysis</h6>
+          <p class="small text-muted mb-0">
+            The neural network extracts microvascular features and fuses them with clinical data into a 25-d latent vector.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="med-card text-center h-100">
+          <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 44px; height: 44px; background: var(--med-teal-bg); color: var(--med-primary);">
+            <i class="bi bi-file-earmark-medical fs-5"></i>
+          </div>
+          <span class="small fw-bold text-muted d-block mb-1">STEP 04</span>
+          <h6 class="fw-bold text-dark mb-2">4. View Risk Results</h6>
+          <p class="small text-muted mb-0">
+            Receive categorized risk profiles for CVD, Hypertension, and Diabetes alongside CAM attention heatmaps and printable reports.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: What the Platform Analyzes -->
+  <div class="mb-5">
+    <div class="text-center mb-4">
+      <span class="med-role-badge mb-2 d-inline-block">CLINICAL DOMAINS</span>
+      <h2 class="fw-bold text-dark mb-1">What the Platform Analyzes</h2>
+      <p class="text-muted small mx-auto" style="max-width: 580px;">
+        Four interconnected diagnostic domains evaluated through multi-modal feature fusion.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Card 1: CVD -->
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card h-100" style="border-top: 4px solid var(--med-danger-text) !important;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-danger mb-0"><i class="bi bi-heart-pulse me-1"></i> Cardiovascular Risk</h6>
+            <span class="badge-status-high">CVD Engine</span>
+          </div>
+          <p class="small text-secondary mb-3">
+            Calculates 10-year general cardiovascular disease risk based on Framingham profiles combined with a retinal microvascular hazard multiplier.
+          </p>
+          <ul class="small text-muted ps-3 mb-0">
+            <li>10-Year Probability Score (%)</li>
+            <li>Arteriolar Narrowing Hazard</li>
+            <li>Key Contributing Biomarkers</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Card 2: Hypertension -->
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card h-100" style="border-top: 4px solid var(--med-warning-text) !important;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-warning-emphasis mb-0"><i class="bi bi-activity me-1"></i> Hypertension</h6>
+            <span class="badge-status-moderate">ACC/AHA 2017</span>
+          </div>
+          <p class="small text-secondary mb-3">
+            Stratifies hemodynamic stage (Normal, Elevated, Stage 1, Stage 2, Crisis) incorporating derived Pulse Pressure and Mean Arterial Pressure (MAP).
+          </p>
+          <ul class="small text-muted ps-3 mb-0">
+            <li>Hemodynamic Classification</li>
+            <li>Pulse Pressure &amp; MAP</li>
+            <li>Actionable Guidance</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Card 3: Diabetes -->
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card h-100" style="border-top: 4px solid var(--med-info-text) !important;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-info-emphasis mb-0"><i class="bi bi-droplet me-1"></i> Diabetes Risk</h6>
+            <span class="badge-status-normal">ADA Criteria</span>
+          </div>
+          <p class="small text-secondary mb-3">
+            Integrates Fasting Plasma Glucose and Glycated Hemoglobin (HbA1c) alongside Homeostatic Model Assessment of Insulin Resistance (HOMA-IR).
+          </p>
+          <ul class="small text-muted ps-3 mb-0">
+            <li>Glycemic Status Assessment</li>
+            <li>HOMA-IR Resistance Index</li>
+            <li>Diabetic Retinopathy Correlation</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Card 4: Retinal Analysis -->
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card h-100" style="border-top: 4px solid var(--med-primary) !important;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-eye me-1" style="color: var(--med-primary);"></i> Retinal Analysis</h6>
+            <span class="badge-status-normal" style="background-color: var(--med-teal-bg); color: var(--med-primary);">CNN Vision</span>
+          </div>
+          <p class="small text-secondary mb-3">
+            Deep CNN architecture classifies fundus photographs into 5 diabetic retinopathy stages and extracts microvascular severity features.
+          </p>
+          <ul class="small text-muted ps-3 mb-0">
+            <li>5-Class Staging (Grade 0-4)</li>
+            <li>EM Gaussian Segmentation</li>
+            <li>Spatial CAM Heatmaps</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Why Use This Platform -->
+  <div class="med-card mb-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="med-role-badge mb-2 d-inline-block">KEY ADVANTAGES</span>
+        <h3 class="fw-bold text-dark mb-3">Why Use RetinaHealth AI?</h3>
+        <p class="text-secondary small mb-4" style="line-height: 1.6;">
+          The retina is the only anatomical site where the human microvasculature can be directly and non-invasively visualized in vivo. RetinaHealth AI utilizes this optical window to provide early systemic risk detection.
+        </p>
+
+        <div class="d-flex flex-column gap-3 small">
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-teal mt-1" style="color: var(--med-primary);"></i>
+            <div>
+              <strong class="text-dark d-block">Non-Invasive Microvascular Screening</strong>
+              <span class="text-muted">Direct optical assessment without blood draws or invasive imaging.</span>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-teal mt-1" style="color: var(--med-primary);"></i>
+            <div>
+              <strong class="text-dark d-block">Multi-Modal Clinical Parameter Integration</strong>
+              <span class="text-muted">Fuses 14 patient biomarkers with neural visual embeddings for higher sensitivity.</span>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-teal mt-1" style="color: var(--med-primary);"></i>
+            <div>
+              <strong class="text-dark d-block">Explainable AI (CAM Heatmaps)</strong>
+              <span class="text-muted">Visualizes spatial attention maps highlighting microaneurysms and vascular changes.</span>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-teal mt-1" style="color: var(--med-primary);"></i>
+            <div>
+              <strong class="text-dark d-block">Printable Medical Reports &amp; History Ledger</strong>
+              <span class="text-muted">Generates structured printable screening reports stored in a searchable audit history.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="p-4 bg-light rounded-4 border">
+          <h5 class="fw-bold text-dark mb-3">Empirical Validation Benchmarks</h5>
+          <p class="small text-muted mb-3">Evaluated rigorously on a held-out test cohort (N=167) using a stratified 70/15/15 split:</p>
+
+          <div class="row g-2 text-center mb-3">
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <span class="small text-muted d-block">Test Accuracy</span>
+                <span class="fs-4 fw-bold" style="color: var(--med-primary);">61.08%</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <span class="small text-muted d-block">Macro AUC-ROC</span>
+                <span class="fs-4 fw-bold" style="color: var(--med-primary);">0.8701</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <span class="small text-muted d-block">Macro Sensitivity</span>
+                <span class="fs-4 fw-bold text-success">65.12%</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <span class="small text-muted d-block">Macro Specificity</span>
+                <span class="fs-4 fw-bold text-success">89.89%</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="{{ url_for('chart') }}" class="btn btn-med-outline btn-sm w-100">
+            <i class="bi bi-graph-up-arrow me-1"></i> View Full ROC Curves &amp; Confusion Matrix
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Privacy & Screening CTA -->
+  <div class="p-4 rounded-4 text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5" style="background: linear-gradient(135deg, #15243A 0%, #0F9D92 100%);">
+    <div>
+      <h4 class="fw-bold mb-1 text-white">Ready to start a patient screening session?</h4>
+      <p class="text-white-50 small mb-0">
+        Takes less than 2 minutes to enter clinical vitals and analyze retinal photographs.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      {% if current_user %}
+      <a href="{{ url_for('index') }}" class="btn btn-light text-dark fw-bold rounded-3 px-4 py-2 shadow-sm">
+        <i class="bi bi-play-circle-fill text-teal me-1" style="color: var(--med-primary);"></i> Start Screening
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light rounded-3 px-3 py-2">
+        <i class="bi bi-person-vcard me-1"></i> Patient Portal
+      </a>
+      {% else %}
+      <a href="{{ url_for('login', next='/index') }}" class="btn btn-light text-dark fw-bold rounded-3 px-4 py-2 shadow-sm">
+        <i class="bi bi-box-arrow-in-right text-teal me-1" style="color: var(--med-primary);"></i> Sign In to Screen
+      </a>
+      <a href="{{ url_for('register') }}" class="btn btn-outline-light rounded-3 px-3 py-2">
+        <i class="bi bi-person-plus me-1"></i> Register Account
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

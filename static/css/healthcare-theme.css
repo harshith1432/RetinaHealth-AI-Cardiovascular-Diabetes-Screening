@@ -1,0 +1,545 @@
+/**
+ * Unified Healthcare Design System
+ * Medical Healthcare Platform UI/UX
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Primary Healthcare Palette */
+  --med-primary: #0F9D92;
+  --med-primary-hover: #0C857C;
+  --med-secondary: #16A6A0;
+  --med-navy: #15243A;
+  --med-heading: #172033;
+  --med-body: #526174;
+  --med-muted: #7A8797;
+  
+  /* Surfaces & Backgrounds */
+  --med-bg: #F4F7F8;
+  --med-surface: #FFFFFF;
+  --med-border: #DFE7EA;
+  --med-teal-bg: #E8F8F6;
+
+  /* Status Colors */
+  --med-success-bg: #DDF7E9;
+  --med-success-text: #147A52;
+
+  --med-warning-bg: #FFF4D6;
+  --med-warning-text: #A56A00;
+
+  --med-danger-bg: #FDE8E8;
+  --med-danger-text: #B42318;
+
+  --med-info-bg: #E7F2FA;
+  --med-info-text: #17658A;
+
+  /* Border Radii */
+  --med-radius-sm: 8px;
+  --med-radius-input: 11px;
+  --med-radius-btn: 11px;
+  --med-radius-card: 18px;
+  --med-radius-container: 22px;
+  --med-radius-pill: 9999px;
+
+  /* Subtle Medical Shadows */
+  --med-shadow-subtle: 0 2px 10px rgba(20, 40, 60, 0.06);
+  --med-shadow-hover: 0 6px 20px rgba(20, 40, 60, 0.09);
+  --med-shadow-elevated: 0 12px 30px rgba(20, 40, 60, 0.12);
+}
+
+/* Global Typography & Reset */
+body {
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--med-bg);
+  color: var(--med-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--med-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.25; }
+h2 { font-size: 1.85rem; font-weight: 700; line-height: 1.3; }
+h3 { font-size: 1.45rem; font-weight: 700; }
+h4 { font-size: 1.25rem; font-weight: 600; }
+h5 { font-size: 1.05rem; font-weight: 600; }
+h6 { font-size: 0.92rem; font-weight: 600; }
+
+.small, small {
+  font-size: 0.84rem;
+  color: var(--med-muted);
+}
+
+/* Top Healthcare Header */
+.med-header {
+  background-color: var(--med-surface);
+  border-bottom: 1px solid var(--med-border);
+  padding: 0.85rem 0;
+  box-shadow: var(--med-shadow-subtle);
+}
+
+.med-brand-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--med-radius-input);
+  background: var(--med-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  box-shadow: 0 3px 8px rgba(15, 157, 146, 0.25);
+}
+
+.med-brand-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--med-navy);
+  margin: 0;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.med-brand-ai {
+  color: var(--med-primary);
+}
+
+.med-brand-subtitle {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--med-muted);
+  text-transform: uppercase;
+}
+
+/* Navigation Links */
+.med-nav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.med-nav-item {
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--med-radius-btn);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--med-body);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.med-nav-item:hover {
+  background-color: var(--med-bg);
+  color: var(--med-navy);
+}
+
+.med-nav-item.active {
+  background-color: var(--med-teal-bg);
+  color: var(--med-primary);
+  font-weight: 600;
+}
+
+.med-nav-item.active-btn {
+  background-color: var(--med-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* User Profile Badge */
+.med-role-badge {
+  background-color: var(--med-success-bg);
+  color: var(--med-success-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--med-radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.med-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--med-radius-input);
+  border: 1px solid var(--med-border);
+  background: var(--med-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--med-muted);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.med-icon-btn:hover {
+  background: var(--med-bg);
+  color: var(--med-navy);
+}
+
+/* Cards & Containers */
+.med-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-card);
+  box-shadow: var(--med-shadow-subtle);
+  padding: 1.6rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.med-card-hero {
+  border-radius: var(--med-radius-container);
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  padding: 2rem;
+  box-shadow: var(--med-shadow-subtle);
+}
+
+/* Stat Metric Cards */
+.med-stat-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-card);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--med-shadow-subtle);
+  height: 100%;
+}
+.med-stat-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--med-muted);
+  margin-bottom: 0.35rem;
+  display: block;
+}
+.med-stat-val {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--med-heading);
+  line-height: 1.2;
+}
+.med-stat-val.val-primary { color: var(--med-primary); }
+.med-stat-val.val-success { color: var(--med-success-text); }
+.med-stat-val.val-danger { color: var(--med-danger-text); }
+
+/* Horizontal Pill Action Bar */
+.med-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1.5rem 0;
+}
+
+.med-action-pill {
+  padding: 0.52rem 1.15rem;
+  border-radius: var(--med-radius-pill);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--med-border);
+  background: var(--med-surface);
+  color: var(--med-body);
+  box-shadow: var(--med-shadow-subtle);
+  transition: all 0.2s ease;
+}
+
+.med-action-pill:hover {
+  background-color: var(--med-bg);
+  color: var(--med-primary);
+  border-color: #CBD5E1;
+}
+
+.med-action-pill.active {
+  background-color: var(--med-primary);
+  border-color: var(--med-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(15, 157, 146, 0.22);
+}
+
+/* Medical Buttons */
+.btn-med-primary {
+  background-color: var(--med-primary);
+  border: 1px solid var(--med-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--med-radius-btn);
+  box-shadow: 0 2px 6px rgba(15, 157, 146, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+.btn-med-primary:hover, .btn-med-primary:focus {
+  background-color: var(--med-primary-hover);
+  border-color: var(--med-primary-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 157, 146, 0.3);
+}
+
+.btn-med-outline {
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  color: var(--med-heading);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.58rem 1.15rem;
+  border-radius: var(--med-radius-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: all 0.2s ease;
+}
+.btn-med-outline:hover {
+  background-color: var(--med-bg);
+  border-color: var(--med-muted);
+  color: var(--med-heading);
+}
+
+/* Form Controls */
+.med-form-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--med-heading);
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.med-form-unit {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--med-muted);
+}
+.form-control.med-input, .form-select.med-input {
+  background-color: #FFFFFF;
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-input);
+  padding: 0.65rem 0.95rem;
+  font-size: 0.92rem;
+  color: var(--med-heading);
+  font-weight: 400;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-control.med-input:focus, .form-select.med-input:focus {
+  border-color: var(--med-primary);
+  box-shadow: 0 0 0 3px rgba(15, 157, 146, 0.12);
+  outline: none;
+}
+.med-form-hint {
+  font-size: 0.76rem;
+  color: var(--med-muted);
+  margin-top: 0.25rem;
+}
+
+/* 5-Step Stepper */
+.med-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 2rem;
+}
+.med-step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  position: relative;
+}
+.med-step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--med-radius-pill);
+  background: var(--med-surface);
+  border: 2px solid var(--med-border);
+  color: var(--med-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.med-step-node.active .med-step-circle {
+  background: var(--med-primary);
+  border-color: var(--med-primary);
+  color: #FFFFFF;
+}
+.med-step-node.completed .med-step-circle {
+  background: var(--med-success-bg);
+  border-color: var(--med-success-text);
+  color: var(--med-success-text);
+}
+.med-step-title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--med-muted);
+  margin-top: 0.4rem;
+}
+.med-step-node.active .med-step-title {
+  color: var(--med-heading);
+  font-weight: 600;
+}
+
+/* Retinal Image Dropzone */
+.med-dropzone {
+  border: 2px dashed #BEE3DE;
+  background: var(--med-teal-bg);
+  border-radius: var(--med-radius-card);
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.med-dropzone:hover, .med-dropzone.dragover {
+  border-color: var(--med-primary);
+  background: #DCF5F2;
+}
+
+/* Image Preview Box */
+.med-preview-box {
+  background: #0B1924;
+  border-radius: var(--med-radius-input);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  border: 1px solid var(--med-border);
+}
+.med-preview-box img {
+  max-height: 200px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 4-Stage Visual Cards */
+.med-stage-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-card);
+  padding: 0.85rem;
+  text-align: center;
+}
+.med-stage-imgbox {
+  background: #0B1924;
+  border-radius: var(--med-radius-sm);
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+.med-stage-imgbox img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Risk Cards */
+.med-risk-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-card);
+  padding: 1.4rem;
+  box-shadow: var(--med-shadow-subtle);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.med-risk-card.card-cvd { border-top: 4px solid var(--med-danger-text); }
+.med-risk-card.card-htn { border-top: 4px solid var(--med-warning-text); }
+.med-risk-card.card-diab { border-top: 4px solid var(--med-info-text); }
+.med-risk-card.card-retinal { border-top: 4px solid var(--med-primary); }
+
+.med-risk-val {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--med-heading);
+}
+
+/* Status Badges */
+.badge-status-normal {
+  background-color: var(--med-success-bg);
+  color: var(--med-success-text);
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--med-radius-pill);
+  font-size: 0.78rem;
+}
+.badge-status-moderate {
+  background-color: var(--med-warning-bg);
+  color: var(--med-warning-text);
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--med-radius-pill);
+  font-size: 0.78rem;
+}
+.badge-status-high {
+  background-color: var(--med-danger-bg);
+  color: var(--med-danger-text);
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--med-radius-pill);
+  font-size: 0.78rem;
+}
+
+/* Table */
+.med-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.med-table th {
+  background-color: var(--med-bg);
+  color: var(--med-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--med-border);
+}
+.med-table td {
+  padding: 0.9rem 1rem;
+  font-size: 0.88rem;
+  color: var(--med-body);
+  border-bottom: 1px solid var(--med-border);
+  vertical-align: middle;
+}
+.med-table tbody tr:hover {
+  background-color: var(--med-teal-bg);
+}
+
+/* Footer */
+.med-footer {
+  background: var(--med-surface);
+  border-top: 1px solid var(--med-border);
+  padding: 2.2rem 0;
+  margin-top: 4rem;
+  font-size: 0.85rem;
+  color: var(--med-muted);
+}

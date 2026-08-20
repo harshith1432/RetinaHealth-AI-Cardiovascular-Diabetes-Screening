@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In &mdash; RetinaHealth AI{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-2">
+  <div class="row g-0 rounded-4 overflow-hidden border shadow-sm mx-auto" style="max-width: 900px; background-color: var(--med-surface);">
+    
+    <!-- Left Healthcare Brand Column -->
+    <div class="col-lg-5 p-5 text-white d-flex flex-column justify-content-between" style="background: linear-gradient(145deg, #15243A 0%, #172033 60%, #0F9D92 100%);">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <div class="d-flex align-items-center justify-content-center bg-white rounded-3 p-2 text-teal" style="width: 40px; height: 40px; color: var(--med-primary);">
+            <i class="bi bi-eye-fill fs-5"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold mb-0 text-white">RetinaHealth AI</h5>
+            <small class="text-white-50" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;">Clinical Screening Platform</small>
+          </div>
+        </div>
+
+        <h3 class="fw-bold text-white mb-3" style="font-size: 1.4rem; line-height: 1.35;">
+          Non-Invasive Retinal AI &amp; Risk Estimation Portal
+        </h3>
+        <p class="text-white-50 small mb-4" style="line-height: 1.6;">
+          Secure access to multi-modal screening workflows, historical patient records, and printable clinical reports.
+        </p>
+
+        <div class="d-flex flex-column gap-2 small text-white-50">
+          <div><i class="bi bi-shield-lock-fill text-white me-2"></i> Role-Based Access Control (PostgreSQL)</div>
+          <div><i class="bi bi-check-circle-fill text-white me-2"></i> Inception-v3 CNN Deep Feature Extraction</div>
+          <div><i class="bi bi-check-circle-fill text-white me-2"></i> Framingham, ACC/AHA &amp; ADA Standards</div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-top border-white-50 small text-white-50 mt-4">
+        <span>Clinical Platform Standard v4.0</span>
+      </div>
+    </div>
+
+    <!-- Right Sign-In Form -->
+    <div class="col-lg-7 p-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <span class="med-role-badge mb-2 d-inline-block">SECURE AUTHENTICATION</span>
+        <h3 class="fw-bold text-dark mb-1">Sign In to Platform</h3>
+        <p class="small text-muted mb-0">Enter your authorized email and password to proceed.</p>
+      </div>
+
+      <!-- Error Message Banner -->
+      {% if error %}
+      <div class="alert alert-danger small py-2 mb-3 d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-octagon-fill fs-6 text-danger"></i>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <!-- Warning / Info Banner -->
+      {% if message and not error %}
+      <div class="alert alert-warning small py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill text-warning"></i>
+        <span>{{ message }}</span>
+      </div>
+      {% endif %}
+
+      <form action="{{ url_for('login') }}" method="POST" id="login-form">
+        {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="login-email" class="med-form-label">Email Address</label>
+          <input type="email" class="form-control med-input" id="login-email" name="email" placeholder="e.g. admin@retinahealth.org or user@hospital.org" required autofocus>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="login-password" class="med-form-label mb-0">Password</label>
+            <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none" style="color: var(--med-primary); font-size: 0.8rem;">Forgot Password?</a>
+          </div>
+          <div class="input-group">
+            <input type="password" class="form-control med-input border-end-0" id="login-password" name="password" placeholder="••••••••" required>
+            <button class="btn btn-outline-secondary border border-start-0 bg-white" type="button" onclick="togglePasswordVisibility('login-password', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+          <label class="form-check-label small text-muted" for="rememberMe">
+            Remember this workstation
+          </label>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-med-primary w-100 py-2 fw-medium mb-3">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+        </button>
+
+
+        <div class="text-center pt-2 border-top small text-muted">
+          Don't have an account? 
+          <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none" style="color: var(--med-primary);">Create Account</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePasswordVisibility(fieldId, btn) {
+  var field = document.getElementById(fieldId);
+  var icon = btn.querySelector('i');
+  if (field.type === 'password') {
+    field.type = 'text';
+    icon.classList.remove('bi-eye');
+    icon.classList.add('bi-eye-slash');
+  } else {
+    field.type = 'password';
+    icon.classList.remove('bi-eye-slash');
+    icon.classList.add('bi-eye');
+  }
+}
+</script>
+{% endblock %}

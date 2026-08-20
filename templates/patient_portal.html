@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Portal Dashboard &mdash; RetinaHealth AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+  <!-- Welcome Card -->
+  <div class="med-card-hero mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div>
+        {% if current_user.role in ('clinician', 'doctor') %}
+        <span class="badge text-white mb-2 d-inline-block font-monospace px-2 py-1" style="background: #0284C7;">
+          <i class="bi bi-hospital me-1"></i> CLINICIAN PORTAL
+        </span>
+        <h2 class="fw-bold mb-1 text-dark">Welcome, {{ current_user.name if current_user else 'Clinician' }}</h2>
+        <div class="small text-muted font-monospace">Clinician ID: {{ current_user.patient_id if current_user else 'CLN_001' }} &bull; {{ current_user.email if current_user else '' }}</div>
+        {% elif current_user.role in ('staff', 'nurse', 'technician') %}
+        <span class="badge bg-info text-dark mb-2 d-inline-block font-monospace px-2 py-1">
+          <i class="bi bi-person-badge me-1"></i> CLINIC STAFF PORTAL
+        </span>
+        <h2 class="fw-bold mb-1 text-dark">Welcome, {{ current_user.name if current_user else 'Staff' }}</h2>
+        <div class="small text-muted font-monospace">Staff ID: {{ current_user.patient_id if current_user else 'STF_001' }} &bull; {{ current_user.email if current_user else '' }}</div>
+        {% else %}
+        <span class="med-role-badge mb-2 d-inline-block">PATIENT PORTAL</span>
+        <h2 class="fw-bold mb-1 text-dark">Welcome, {{ current_user.name if current_user else 'Patient' }}</h2>
+        <div class="small text-muted font-monospace">Patient ID: {{ current_user.patient_id if current_user else 'PAT_GUEST' }} &bull; {{ current_user.email if current_user else '' }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="p-2 px-3 bg-light rounded-3 border d-inline-flex align-items-center gap-2">
+          <i class="bi bi-shield-check text-success"></i>
+          <span class="small fw-medium text-dark">
+            {% if current_user.role in ('clinician', 'doctor') %}Verified Clinical Practitioner Profile{% else %}Verified Health Record Profile{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Overview Metric Cards (Authentic Data) -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6">
+      <div class="med-stat-card">
+        <span class="med-stat-label">Total Screenings</span>
+        <div class="med-stat-val val-primary">
+          {{ total_records if total_records > 0 else '0' }}
+        </div>
+        <small class="text-muted" style="font-size: 0.76rem;">{{ 'Completed Sessions' if total_records > 0 else 'No sessions recorded' }}</small>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="med-stat-card">
+        <span class="med-stat-label">Active Records</span>
+        <div class="med-stat-val val-success">
+          {{ total_records if total_records > 0 else '0' }}
+        </div>
+        <small class="text-muted" style="font-size: 0.76rem;">Archived to Ledger</small>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="med-stat-card">
+        <span class="med-stat-label">Latest Screening Date</span>
+        <div class="fs-5 fw-bold text-dark mb-1" style="line-height: 1.3;">
+          {{ records[0].date_formatted or records[0].timestamp if records and records|length > 0 else 'None recorded' }}
+        </div>
+        <small class="text-muted" style="font-size: 0.76rem;">Most Recent Session</small>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="med-stat-card">
+        <span class="med-stat-label">Latest CVD Risk</span>
+        <div class="med-stat-val {% if records and records|length > 0 and records[0].cvd_probability is not none and records[0].cvd_probability > 20 %}val-danger{% else %}val-primary{% endif %}">
+          {% if records and records|length > 0 and records[0].cvd_probability is not none %}
+            {{ records[0].cvd_probability }}%
+          {% else %}
+            Not recorded
+          {% endif %}
+        </div>
+        <small class="text-muted" style="font-size: 0.76rem;">10-Year Probability</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Action Area -->
+  <div class="med-action-bar">
+    <a href="{{ url_for('index') }}" class="med-action-pill active">
+      <i class="bi bi-heart-pulse-fill"></i> Start New Screening
+    </a>
+    <a href="{{ url_for('history_page') }}" class="med-action-pill">
+      <i class="bi bi-clock-history"></i> My Screenings &amp; Reports
+    </a>
+  </div>
+
+  <!-- Main Patient Screening Hub Card -->
+  <div class="med-card mb-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+      <div>
+        <h5 class="fw-bold text-dark mb-0">
+          <i class="bi bi-person-lines-fill text-teal me-2" style="color: var(--med-primary);"></i> Recent Patient Screening Records
+        </h5>
+        <small class="text-muted">Direct access to your analyzed screening sessions and official printable medical reports</small>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn btn-med-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> New Screening
+      </a>
+    </div>
+
+    {% if records and records|length > 0 %}
+    <div class="table-responsive">
+      <table class="med-table">
+        <thead>
+          <tr>
+            <th>Screening ID</th>
+            <th>Retinal Diagnosis</th>
+            <th>CVD 10-Yr Risk</th>
+            <th>Hypertension</th>
+            <th>Diabetes Risk</th>
+            <th>Date &amp; Time</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>
+              <span class="fw-bold text-dark font-monospace">{{ r.patient_id }}</span>
+              <small class="d-block text-muted" style="font-size: 0.72rem;">{{ r.prediction_id }}</small>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ r.retinal_class or 'Evaluated' }}</span>
+              <small class="d-block text-muted" style="font-size: 0.72rem;">Conf: {{ r.retinal_confidence or 'N/A' }}%</small>
+            </td>
+            <td>
+              {% set cvd_p = r.cvd_probability %}
+              {% if cvd_p is not none %}
+                {% if cvd_p < 10.0 %}
+                  <span class="badge-status-normal">{{ cvd_p }}% (Low)</span>
+                {% elif cvd_p < 20.0 %}
+                  <span class="badge-status-moderate">{{ cvd_p }}% (Moderate)</span>
+                {% else %}
+                  <span class="badge-status-high">{{ cvd_p }}% (High)</span>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-light text-muted border">Evaluated</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="small text-secondary">{{ r.htn_stage or 'Evaluated' }}</span>
+            </td>
+            <td>
+              <span class="small text-secondary">{{ r.diabetes_category or 'Evaluated' }}</span>
+            </td>
+            <td>
+              <span class="small text-muted">{{ r.date_formatted or r.timestamp }}</span>
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('report_page', prediction_id=r.prediction_id) }}" target="_blank" class="btn btn-med-outline btn-sm">
+                <i class="bi bi-printer me-1" style="color: var(--med-primary);"></i> Report
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+      <small class="text-muted">Showing {{ records|length }} recent screening records</small>
+      <a href="{{ url_for('history_page') }}" class="btn btn-med-outline btn-sm">
+        View All History Records <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-5">
+      <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3" style="width: 54px; height: 54px; background: var(--med-bg); color: var(--med-muted);">
+        <i class="bi bi-inbox fs-3"></i>
+      </div>
+      <h5 class="fw-bold text-dark mb-1">No screening records yet</h5>
+      <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
+        Start your first retinal health screening session to view categorized cardiovascular, blood pressure, and glycemic risk estimates here.
+      </p>
+      <a href="{{ url_for('index') }}" class="btn btn-med-primary">
+        <i class="bi bi-plus-circle me-1"></i> Start Patient Screening
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

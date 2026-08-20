@@ -1,0 +1,49 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases and run logs
+*.db
+*.sqlite3
+*.log
+
+# Patient Screening Uploads & Dynamic History
+history/records/*
+!history/records/.gitkeep
+history/images/*
+!history/images/.gitkeep
+static/images/upload_*
+static/images/clust_*
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.qodo/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Testing & Caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Large temporary datasets/dumps if applicable
+temp/
+tmp/

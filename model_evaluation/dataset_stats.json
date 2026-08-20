@@ -1,0 +1,27 @@
+{
+  "dataset_name": "EyePACS Diabetic Retinopathy Fundus Dataset",
+  "total_images": 1111,
+  "num_classes": 5,
+  "class_counts": {
+    "0": 286,
+    "1": 286,
+    "2": 297,
+    "3": 143,
+    "4": 99
+  },
+  "class_labels": {
+    "0": "No Diabetic Retinopathy (Normal Retina)",
+    "1": "Mild Non-Proliferative Retinopathy",
+    "2": "Moderate Non-Proliferative Retinopathy",
+    "3": "Severe Non-Proliferative Retinopathy",
+    "4": "Proliferative Diabetic Retinopathy"
+  },
+  "class_short_labels": {
+    "0": "Normal",
+    "1": "Mild NPDR",
+    "2": "Moderate NPDR",
+    "3": "Severe NPDR",
+    "4": "PDR"
+  },
+  "timestamp": "2026-08-16T10:08:40.901098"
+}
