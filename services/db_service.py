@@ -48,10 +48,66 @@ class DatabaseManager:
             self.dbname = os.environ.get("PGDATABASE", "Heartdisease")
         
         self.sqlite_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "history", "retina_health.db")
+        
+        # Automatically check and create PostgreSQL database if missing on software start
+        self.ensure_database_exists()
         self.init_database()
 
+    def ensure_database_exists(self) -> bool:
+        """Checks PostgreSQL server and automatically creates the target database if not found."""
+        if not PSYCOPG2_AVAILABLE:
+            return False
+
+        # First check if direct connection already succeeds
+        try:
+            conn = psycopg2.connect(
+                host=self.host,
+                port=self.port,
+                user=self.user,
+                password=self.password,
+                dbname=self.dbname,
+                connect_timeout=3
+            )
+            conn.close()
+            logger.info(f"PostgreSQL connection verified: Database '{self.dbname}' is active.")
+            return True
+        except Exception as e:
+            logger.info(f"Database '{self.dbname}' not directly accessible ({e}). Checking maintenance catalog...")
+
+        # Connect to default PostgreSQL maintenance database to create target database
+        for maintenance_db in ("postgres", "template1"):
+            try:
+                m_conn = psycopg2.connect(
+                    host=self.host,
+                    port=self.port,
+                    user=self.user,
+                    password=self.password,
+                    dbname=maintenance_db,
+                    connect_timeout=5
+                )
+                m_conn.autocommit = True
+                cur = m_conn.cursor()
+
+                # Query pg_database catalog
+                cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (self.dbname,))
+                if not cur.fetchone():
+                    logger.info(f"Database '{self.dbname}' not found in PostgreSQL. Automatically creating database '{self.dbname}'...")
+                    from psycopg2 import sql
+                    cur.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(self.dbname)))
+                    logger.info(f"PostgreSQL database '{self.dbname}' created successfully!")
+                else:
+                    logger.info(f"Database '{self.dbname}' exists in PostgreSQL catalog.")
+
+                cur.close()
+                m_conn.close()
+                return True
+            except Exception as m_err:
+                logger.warning(f"Maintenance database '{maintenance_db}' connection: {m_err}")
+
+        return False
+
     def get_connection(self):
-        """Returns active PostgreSQL connection, falling back to SQLite if PostgreSQL auth is pending."""
+        """Returns active PostgreSQL connection, auto-creating database if missing and falling back to SQLite if unreachable."""
         if PSYCOPG2_AVAILABLE:
             try:
                 conn = psycopg2.connect(
@@ -66,6 +122,25 @@ class DatabaseManager:
                 self.db_type = "postgres"
                 return conn
             except Exception as e:
+                # If database does not exist, automatically provision and retry once
+                err_str = str(e).lower()
+                if "does not exist" in err_str or "database" in err_str:
+                    logger.info(f"PostgreSQL database missing. Triggering auto-provisioning...")
+                    if self.ensure_database_exists():
+                        try:
+                            conn = psycopg2.connect(
+                                host=self.host,
+                                port=self.port,
+                                user=self.user,
+                                password=self.password,
+                                dbname=self.dbname,
+                                connect_timeout=3
+                            )
+                            conn.autocommit = True
+                            self.db_type = "postgres"
+                            return conn
+                        except Exception as e_retry:
+                            logger.warning(f"PostgreSQL retry after creation failed: {e_retry}")
                 logger.warning(f"PostgreSQL connection exception: {e}")
 
         # Fallback to local embedded SQL database
@@ -334,20 +409,26 @@ class DatabaseManager:
         from config import Config
 
         email_clean = email.strip().lower()
-        admin_email = (Config.SUPER_ADMIN_USERNAME or "").strip().lower()
-        admin_pwd = Config.SUPER_ADMIN_PASSWORD
+        creds = Config.get_super_admin_credentials()
+        admin_email = creds["username"]
+        admin_pwd = creds["password"]
+        admin_name = creds["name"]
 
-        # 1. Super Admin Authentication from .env
-        if email_clean == admin_email and password == admin_pwd:
-            logger.info(f"Super Admin '{admin_email}' authenticated successfully from .env configuration.")
-            return {
-                "name": Config.SUPER_ADMIN_NAME or "Super Admin",
-                "email": admin_email,
-                "role": "admin",
-                "patient_id": "ADMIN_001"
-            }
+        # 1. Super Admin Authentication strictly from .env (no stale database fallback)
+        if email_clean == admin_email:
+            if password == admin_pwd:
+                logger.info(f"Super Admin '{admin_email}' authenticated successfully from .env configuration.")
+                return {
+                    "name": admin_name,
+                    "email": admin_email,
+                    "role": "admin",
+                    "patient_id": "ADMIN_001"
+                }
+            else:
+                logger.warning(f"Failed Super Admin login attempt for: {email_clean}")
+                return None
 
-        # 2. Database User Authentication
+        # 2. Database User Authentication (Patients, Clinicians, Staff)
         user = self.get_user_by_email(email_clean)
         if user and check_password_hash(user["password_hash"], password):
             logger.info(f"User '{email_clean}' authenticated successfully against PostgreSQL database.")
@@ -364,12 +445,22 @@ class DatabaseManager:
 
     def update_user_profile(self, old_email: str, new_name: str, new_email: str) -> Tuple[bool, str]:
         """Updates user's full name and email address in database and syncs records."""
+        from config import Config
         old_email_clean = old_email.strip().lower()
         new_email_clean = new_email.strip().lower()
         new_name_clean = new_name.strip()
 
         if not new_name_clean or not new_email_clean:
             return False, "Full Name and Email Address cannot be empty."
+
+        # Super Admin Profile update via .env sync
+        creds = Config.get_super_admin_credentials()
+        if old_email_clean == creds["username"]:
+            Config.update_env_variable("SUPER_ADMIN_NAME", new_name_clean)
+            if new_email_clean != old_email_clean:
+                Config.update_env_variable("SUPER_ADMIN_USERNAME", new_email_clean)
+            logger.info(f"Super Admin profile updated in .env: {old_email_clean} -> {new_email_clean}")
+            return True, "Super Admin profile updated successfully in .env."
 
         try:
             conn = self.get_connection()
@@ -412,14 +503,14 @@ class DatabaseManager:
         if len(new_password) < 8:
             return False, "New password must be at least 8 characters long."
 
-        # Super Admin password update notice
-        admin_email = (Config.SUPER_ADMIN_USERNAME or "").strip().lower()
-        if email_clean == admin_email:
-            if current_password != Config.SUPER_ADMIN_PASSWORD:
+        # Super Admin password update via .env sync
+        creds = Config.get_super_admin_credentials()
+        if email_clean == creds["username"]:
+            if current_password != creds["password"]:
                 return False, "Current Super Admin password is incorrect."
-            Config.SUPER_ADMIN_PASSWORD = new_password
-            logger.info("Super Admin runtime password updated.")
-            return True, "Super Admin password updated successfully for current session."
+            Config.update_env_variable("SUPER_ADMIN_PASSWORD", new_password)
+            logger.info("Super Admin password updated in .env.")
+            return True, "Super Admin password updated successfully in .env."
 
         # Database user password update
         user = self.get_user_by_email(email_clean)
@@ -459,6 +550,7 @@ class DatabaseManager:
                            MAX(s.created_at) AS last_scan_date
                     FROM users u
                     LEFT JOIN screening_records s ON (s.user_email = u.email OR s.patient_id = u.patient_id)
+                    WHERE u.role NOT IN ('admin', 'superadmin')
                     GROUP BY u.id, u.name, u.email, u.role, u.patient_id, u.created_at
                     ORDER BY u.id DESC;
                 """)
@@ -481,6 +573,7 @@ class DatabaseManager:
                            MAX(s.created_at) AS last_scan_date
                     FROM users u
                     LEFT JOIN screening_records s ON (s.user_email = u.email OR s.patient_id = u.patient_id)
+                    WHERE u.role NOT IN ('admin', 'superadmin')
                     GROUP BY u.id, u.name, u.email, u.role, u.patient_id, u.created_at
                     ORDER BY u.id DESC;
                 """)
@@ -536,19 +629,19 @@ class DatabaseManager:
         }
 
     def seed_default_users(self):
-        """Provisions initial super admin account from environment configuration."""
-        admin_email = getattr(Config, "SUPER_ADMIN_USERNAME", "admin@retinahealth.org")
-        admin_pwd = getattr(Config, "SUPER_ADMIN_PASSWORD", "Admin@Retina2026!")
-        admin_name = getattr(Config, "SUPER_ADMIN_NAME", "Super Admin")
-
-        if admin_email and not self.get_user_by_email(admin_email):
-            self.create_user(
-                name=admin_name,
-                email=admin_email,
-                password=admin_pwd,
-                role="superadmin",
-                patient_id="ADMIN_001"
-            )
+        """Purges any database admin duplicates so Super Admin is purely governed by .env."""
+        try:
+            conn = self.get_connection()
+            cur = conn.cursor()
+            if self.db_type == "postgres":
+                cur.execute("DELETE FROM users WHERE role IN ('admin', 'superadmin');")
+            else:
+                cur.execute("DELETE FROM users WHERE role IN ('admin', 'superadmin');")
+                conn.commit()
+            cur.close()
+            conn.close()
+        except Exception as e:
+            logger.debug(f"Super Admin table sync: {e}")
 
 
 # Singleton database instance

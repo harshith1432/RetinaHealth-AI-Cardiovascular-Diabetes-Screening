@@ -1,30 +1,60 @@
 import os
 import secrets
 
-# Load .env file into os.environ if present
 _env_file = os.path.join(os.path.abspath(os.path.dirname(__file__)), ".env")
-try:
-    from dotenv import load_dotenv
+
+
+def reload_env():
+    """Reloads .env file dynamically into os.environ with override."""
     if os.path.exists(_env_file):
-        load_dotenv(_env_file, override=False)
-except ImportError:
-    pass
+        try:
+            from dotenv import load_dotenv
+            load_dotenv(_env_file, override=True)
+        except ImportError:
+            pass
 
-if os.path.exists(_env_file):
-    try:
-        with open(_env_file, "r", encoding="utf-8") as _f:
-            for _line in _f:
-                _line = _line.strip()
-                if _line and not _line.startswith("#") and "=" in _line:
-                    _k, _v = _line.split("=", 1)
-                    _v = _v.strip().strip("'").strip('"')
-                    os.environ.setdefault(_k.strip(), _v)
-    except Exception:
-        pass
+        try:
+            with open(_env_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        v = v.strip().strip("'").strip('"')
+                        os.environ[k.strip()] = v
+        except Exception:
+            pass
 
 
-class Config:
-    """Base application configuration loaded from environment variables."""
+# Initial load
+reload_env()
+
+
+class DynamicConfigMeta(type):
+    """Metaclass that dynamically fetches fresh environment variables from .env."""
+
+    @property
+    def SUPER_ADMIN_USERNAME(cls) -> str:
+        reload_env()
+        return os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org").strip()
+
+    @property
+    def SUPER_ADMIN_PASSWORD(cls) -> str:
+        reload_env()
+        return os.environ.get("SUPER_ADMIN_PASSWORD", "Admin@Retina2026!")
+
+    @property
+    def SUPER_ADMIN_NAME(cls) -> str:
+        reload_env()
+        return os.environ.get("SUPER_ADMIN_NAME", "Super Admin").strip()
+
+    @property
+    def DATABASE_URL(cls):
+        reload_env()
+        return os.environ.get("DATABASE_URL")
+
+
+class Config(metaclass=DynamicConfigMeta):
+    """Base application configuration loaded dynamically from environment variables."""
 
     # Base Paths
     ROOT_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -34,14 +64,6 @@ class Config:
     MODEL_PATH = os.path.join(ROOT_DIR, "retrained_graph.pb")
     LABELS_PATH = os.path.join(ROOT_DIR, "retrained_labels.txt")
     EVALUATION_DIR = os.path.join(ROOT_DIR, "model_evaluation")
-
-    # Database Connection (Loaded strictly from .env)
-    DATABASE_URL = os.environ.get("DATABASE_URL")
-
-    # Super Admin Configuration (Loaded from .env)
-    SUPER_ADMIN_USERNAME = os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org")
-    SUPER_ADMIN_PASSWORD = os.environ.get("SUPER_ADMIN_PASSWORD", "Admin@Retina2026!")
-    SUPER_ADMIN_NAME = os.environ.get("SUPER_ADMIN_NAME", "Super Admin")
 
     # Flask Security & Environment
     SECRET_KEY = os.environ.get("SECRET_KEY", secrets.token_hex(32))
@@ -58,6 +80,46 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0").lower() in ("1", "true", "yes")
+    PERMANENT_SESSION_LIFETIME = 3600  # 1 hour
+
+    # Application Metadata
+    APP_NAME = "Retinal AI Cardiovascular & Diabetes Risk Screening Platform"
+    APP_VERSION = "4.0.0"
+
+    @classmethod
+    def get_super_admin_credentials(cls):
+        """Always re-reads fresh Super Admin credentials from .env."""
+        reload_env()
+        return {
+            "username": os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org").strip().lower(),
+            "password": os.environ.get("SUPER_ADMIN_PASSWORD", "Admin@Retina2026!"),
+            "name": os.environ.get("SUPER_ADMIN_NAME", "Super Admin").strip()
+        }
+
+    @classmethod
+    def update_env_variable(cls, key: str, value: str):
+        """Writes or updates a variable directly in the .env file."""
+        if not os.path.exists(_env_file):
+            return
+        lines = []
+        found = False
+        try:
+            with open(_env_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    stripped = line.strip()
+                    if stripped.startswith(f"{key}=") or stripped.startswith(f"{key} ="):
+                        lines.append(f"{key}={value}\n")
+                        found = True
+                    else:
+                        lines.append(line)
+            if not found:
+                lines.append(f"{key}={value}\n")
+            with open(_env_file, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+            os.environ[key] = value
+            reload_env()
+        except Exception:
+            pass
     PERMANENT_SESSION_LIFETIME = 3600  # 1 hour
 
     # Application Metadata
