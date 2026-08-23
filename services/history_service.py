@@ -169,7 +169,7 @@ def get_all_predictions(
                 all_records.append({
                     "prediction_id": rec.get("prediction_id"),
                     "patient_id": rec.get("patient_id"),
-                    "patient_name": rec.get("clinical_data", {}).get("patient_name", "Harshith D"),
+                    "patient_name": rec.get("clinical_data", {}).get("patient_name", "Anonymous Patient"),
                     "user_email": rec.get("user_email"),
                     "timestamp": rec.get("timestamp"),
                     "date_formatted": rec.get("date_formatted", rec.get("timestamp")),

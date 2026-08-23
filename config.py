@@ -3,6 +3,13 @@ import secrets
 
 # Load .env file into os.environ if present
 _env_file = os.path.join(os.path.abspath(os.path.dirname(__file__)), ".env")
+try:
+    from dotenv import load_dotenv
+    if os.path.exists(_env_file):
+        load_dotenv(_env_file, override=False)
+except ImportError:
+    pass
+
 if os.path.exists(_env_file):
     try:
         with open(_env_file, "r", encoding="utf-8") as _f:
@@ -10,7 +17,8 @@ if os.path.exists(_env_file):
                 _line = _line.strip()
                 if _line and not _line.startswith("#") and "=" in _line:
                     _k, _v = _line.split("=", 1)
-                    os.environ.setdefault(_k.strip(), _v.strip())
+                    _v = _v.strip().strip("'").strip('"')
+                    os.environ.setdefault(_k.strip(), _v)
     except Exception:
         pass
 
@@ -27,11 +35,8 @@ class Config:
     LABELS_PATH = os.path.join(ROOT_DIR, "retrained_labels.txt")
     EVALUATION_DIR = os.path.join(ROOT_DIR, "model_evaluation")
 
-    # Database Connection
-    DATABASE_URL = os.environ.get(
-        "DATABASE_URL",
-        "postgresql://postgres:Harshith%401432@127.0.0.1:5432/Heartdisease"
-    )
+    # Database Connection (Loaded strictly from .env)
+    DATABASE_URL = os.environ.get("DATABASE_URL")
 
     # Super Admin Configuration (Loaded from .env)
     SUPER_ADMIN_USERNAME = os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org")

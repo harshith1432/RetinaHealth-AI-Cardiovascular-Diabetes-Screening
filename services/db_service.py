@@ -24,21 +24,29 @@ except ImportError:
     PSYCOPG2_AVAILABLE = False
 
 
+from config import Config
+
 class DatabaseManager:
     """Manages PostgreSQL connection lifecycle with automated table provisioning."""
 
     def __init__(self):
         self.db_type = "postgres"
-        db_url = os.environ.get(
-            "DATABASE_URL",
-            "postgresql://postgres:Harshith%401432@127.0.0.1:5432/Heartdisease"
-        )
-        parsed = urlparse(db_url)
-        self.user = unquote(parsed.username) if parsed.username else os.environ.get("PGUSER", "postgres")
-        self.password = unquote(parsed.password) if parsed.password else os.environ.get("PGPASSWORD", "Harshith@1432")
-        self.host = parsed.hostname or os.environ.get("PGHOST", "127.0.0.1")
-        self.port = parsed.port or int(os.environ.get("PGPORT", 5432))
-        self.dbname = parsed.path.lstrip("/") or os.environ.get("PGDATABASE", "Heartdisease")
+        db_url = Config.DATABASE_URL or os.environ.get("DATABASE_URL")
+        
+        if db_url:
+            parsed = urlparse(db_url)
+            self.user = unquote(parsed.username) if parsed.username else os.environ.get("PGUSER", "postgres")
+            self.password = unquote(parsed.password) if parsed.password else os.environ.get("PGPASSWORD", "")
+            self.host = parsed.hostname or os.environ.get("PGHOST", "127.0.0.1")
+            self.port = parsed.port or int(os.environ.get("PGPORT", 5432))
+            self.dbname = parsed.path.lstrip("/") or os.environ.get("PGDATABASE", "Heartdisease")
+        else:
+            self.user = os.environ.get("PGUSER", "postgres")
+            self.password = os.environ.get("PGPASSWORD", "")
+            self.host = os.environ.get("PGHOST", "127.0.0.1")
+            self.port = int(os.environ.get("PGPORT", 5432))
+            self.dbname = os.environ.get("PGDATABASE", "Heartdisease")
+        
         self.sqlite_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "history", "retina_health.db")
         self.init_database()
 
@@ -528,14 +536,18 @@ class DatabaseManager:
         }
 
     def seed_default_users(self):
-        """Provisions initial verified patient account if not already present."""
-        if not self.get_user_by_email("harshith.d@healthcare.org"):
+        """Provisions initial super admin account from environment configuration."""
+        admin_email = getattr(Config, "SUPER_ADMIN_USERNAME", "admin@retinahealth.org")
+        admin_pwd = getattr(Config, "SUPER_ADMIN_PASSWORD", "Admin@Retina2026!")
+        admin_name = getattr(Config, "SUPER_ADMIN_NAME", "Super Admin")
+
+        if admin_email and not self.get_user_by_email(admin_email):
             self.create_user(
-                name="Harshith D",
-                email="harshith.d@healthcare.org",
-                password="ClinicalPassword123",
-                role="patient",
-                patient_id="PAT_5ADB2CC69C"
+                name=admin_name,
+                email=admin_email,
+                password=admin_pwd,
+                role="superadmin",
+                patient_id="ADMIN_001"
             )
 
 

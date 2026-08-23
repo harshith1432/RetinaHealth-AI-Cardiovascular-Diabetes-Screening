@@ -89,7 +89,7 @@ def validate_and_parse_patient_data(form_data: Dict[str, Any]) -> Tuple[Optional
 
     # Patient Name
     raw_name = form_data.get("patient_name") or form_data.get("patientName") or form_data.get("name")
-    parsed_values["patient_name"] = str(raw_name).strip() if raw_name else "Harshith D"
+    parsed_values["patient_name"] = str(raw_name).strip() if raw_name else "Anonymous Patient"
 
     # Gender
     raw_gender = form_data.get("gender", "Male")
