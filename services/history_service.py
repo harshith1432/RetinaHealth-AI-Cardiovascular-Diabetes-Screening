@@ -38,7 +38,8 @@ def save_prediction_record(
     htn_risk: Dict[str, Any],
     diabetes_risk: Dict[str, Any],
     image_paths: Dict[str, Optional[str]],
-    user_email: Optional[str] = None
+    user_email: Optional[str] = None,
+    patient_summary: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """Persists a complete patient analysis record and archives associated image artifacts."""
     safe_pat_id = sanitize_id(patient_id)
@@ -88,6 +89,7 @@ def save_prediction_record(
         "cardiovascular_risk": cvd_risk,
         "hypertension_risk": htn_risk,
         "diabetes_risk": diabetes_risk,
+        "patient_summary": patient_summary,
         "images": archived_images
     }
 
@@ -111,15 +113,37 @@ def get_prediction_by_id(prediction_id: str) -> Optional[Dict[str, Any]]:
     safe_pred_id = sanitize_id(prediction_id)
     record_path = os.path.join(RECORDS_DIR, f"{safe_pred_id}.json")
     
-    if not os.path.exists(record_path):
-        return None
+    record = None
+    if os.path.exists(record_path):
+        try:
+            with open(record_path, "r", encoding="utf-8") as f:
+                record = json.load(f)
+        except Exception as e:
+            logger.error(f"Error reading prediction file {record_path}: {e}")
 
-    try:
-        with open(record_path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception as e:
-        logger.error(f"Error reading prediction file {record_path}: {e}")
-        return None
+    if not record:
+        try:
+            from services.db_service import db_manager
+            record = db_manager.get_screening_by_id(safe_pred_id)
+        except Exception:
+            pass
+
+    if record:
+        # Guarantee patient_summary with dynamic 3-4 lines is always populated
+        ps = record.get("patient_summary")
+        if not ps or not ps.get("summary_lines"):
+            try:
+                from services.prediction_service import generate_patient_friendly_summary
+                record["patient_summary"] = generate_patient_friendly_summary(
+                    retinal_result=record.get("retinal_analysis", {}),
+                    diab_risk=record.get("diabetes_risk", {}),
+                    htn_risk=record.get("hypertension_risk", {}),
+                    cvd_risk=record.get("cardiovascular_risk", {})
+                )
+            except Exception as e:
+                logger.warning(f"Dynamic summary generation error: {e}")
+
+    return record
 
 
 def get_all_predictions(

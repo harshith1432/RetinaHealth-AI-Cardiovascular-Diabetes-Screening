@@ -252,10 +252,53 @@ def patient_portal():
     )
 
 
-@app.route("/profile")
+@app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    return render_template("profile.html")
+    """Handles patient and admin profile display, name/email editing, and secure password changes."""
+    from services.db_service import db_manager
+
+    user = session.get("user", {})
+    success_msg = None
+    error_msg = None
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "update_profile":
+            new_name = request.form.get("name", "").strip()
+            new_email = request.form.get("email", "").strip()
+            old_email = user.get("email", "")
+
+            ok, msg = db_manager.update_user_profile(old_email=old_email, new_name=new_name, new_email=new_email)
+            if ok:
+                user["name"] = new_name
+                user["email"] = new_email
+                session["user"] = user
+                session.modified = True
+                success_msg = msg
+            else:
+                error_msg = msg
+
+        elif action == "update_password":
+            current_pwd = request.form.get("current_password", "").strip()
+            new_pwd = request.form.get("new_password", "").strip()
+            confirm_pwd = request.form.get("confirm_password", "").strip()
+
+            if new_pwd != confirm_pwd:
+                error_msg = "New password and confirmation do not match."
+            else:
+                ok, msg = db_manager.update_user_password(
+                    email=user.get("email", ""),
+                    current_password=current_pwd,
+                    new_password=new_pwd
+                )
+                if ok:
+                    success_msg = msg
+                else:
+                    error_msg = msg
+
+    return render_template("profile.html", success_msg=success_msg, error_msg=error_msg)
 
 
 @app.route("/settings", methods=["GET", "POST"])
@@ -270,12 +313,12 @@ def settings():
 
     if request.method == "POST":
         action = request.form.get("action")
-        
+
         if action == "update_profile":
             new_name = request.form.get("name", "").strip()
             new_email = request.form.get("email", "").strip()
             old_email = user.get("email", "")
-            
+
             ok, msg = db_manager.update_user_profile(old_email=old_email, new_name=new_name, new_email=new_email)
             if ok:
                 user["name"] = new_name
@@ -512,7 +555,10 @@ def predict():
 if __name__ == "__main__":
     # Watch all backend Python files and services for instant auto-reload
     extra_dirs = ["services", "templates", "static"]
-    extra_files = [os.path.join(Config.ROOT_DIR, "config.py")]
+    extra_files = [
+        os.path.join(Config.ROOT_DIR, "config.py"),
+        os.path.join(Config.ROOT_DIR, ".env")
+    ]
     for extra_dir in extra_dirs:
         dir_path = os.path.join(Config.ROOT_DIR, extra_dir)
         if os.path.exists(dir_path):

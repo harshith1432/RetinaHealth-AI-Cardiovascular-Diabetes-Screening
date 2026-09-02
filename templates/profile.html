@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}My Profile &mdash; RetinaHealth AI{% endblock %}
+{% block title %}My Profile &amp; Clinical Identity &mdash; RetinaHealth AI{% endblock %}
 
 {% block content %}
 <div class="container-fluid px-lg-4">
@@ -9,35 +9,83 @@
   <div class="med-card-hero mb-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
       <div>
+        {% if current_user and current_user.role in ('admin', 'superadmin') %}
+        <span class="badge text-white font-monospace px-2 py-1 mb-2 d-inline-block" style="background: #6366F1; font-size: 0.72rem;">
+          <i class="bi bi-shield-check me-1"></i> SUPER ADMIN PROFILE
+        </span>
+        <h2 class="fw-bold mb-1 text-dark">Super Admin Profile &amp; Account Settings</h2>
+        <div class="small text-muted font-monospace">System Administrator &bull; Platform Management &bull; Security Center</div>
+        {% else %}
         <span class="med-role-badge mb-2 d-inline-block">USER PROFILE</span>
         <h2 class="fw-bold mb-1 text-dark">My Profile &amp; Clinical Identity</h2>
         <div class="small text-muted font-monospace">Patient / Practitioner Account Management</div>
+        {% endif %}
       </div>
       <div>
-        <a href="{{ url_for('dashboard') }}" class="btn btn-med-outline btn-sm">
-          <i class="bi bi-arrow-left me-1"></i> Return to Dashboard
+        <a href="{{ url_for('dashboard') }}" class="btn btn-med-outline btn-sm d-inline-flex align-items-center gap-1">
+          <i class="bi bi-arrow-left"></i> Return to Dashboard
         </a>
       </div>
     </div>
   </div>
 
-  <div class="row g-4">
+  <!-- Success / Error Feedback Alerts -->
+  {% if success_msg %}
+  <div class="alert alert-success d-flex align-items-center gap-2 mb-4 shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill fs-5"></i>
+    <div>{{ success_msg }}</div>
+  </div>
+  {% endif %}
+
+  {% if error_msg %}
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-4 shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div>{{ error_msg }}</div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
     <!-- Left Profile Card -->
-    <div class="col-lg-5">
+    <div class="col-lg-4">
       <div class="med-card mb-4 text-center">
-        <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3 shadow-sm" style="width: 76px; height: 76px; background: var(--med-teal-bg); color: var(--med-primary);">
+        {% if current_user and current_user.role in ('admin', 'superadmin') %}
+        <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px; background: #EEF2FF; color: #6366F1;">
+          <i class="bi bi-shield-lock-fill fs-1"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-1">{{ current_user.name if current_user else 'Super Admin' }}</h4>
+        <span class="badge text-white font-monospace mb-3 d-inline-block px-3 py-1" style="background: #6366F1; font-size: 0.72rem;">SUPER ADMIN</span>
+        {% elif current_user and current_user.role in ('clinician', 'doctor') %}
+        <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px; background: #E0F2FE; color: #0284C7;">
+          <i class="bi bi-person-badge-fill fs-1"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-1">{{ current_user.name }}</h4>
+        <span class="badge text-white font-monospace mb-3 d-inline-block px-3 py-1" style="background: #0284C7; font-size: 0.72rem;">CLINICIAN</span>
+        {% else %}
+        <div class="d-flex align-items-center justify-content-center mx-auto rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px; background: var(--med-teal-bg); color: var(--med-primary);">
           <i class="bi bi-person-fill fs-1"></i>
         </div>
-        <h4 class="fw-bold text-dark mb-1">Harshith D</h4>
+        <h4 class="fw-bold text-dark mb-1">{{ current_user.name if current_user else 'Patient' }}</h4>
         <span class="med-role-badge mb-3 d-inline-block">PATIENT</span>
+        {% endif %}
+
         <div class="p-3 bg-light rounded-3 border text-start small mb-3">
           <div class="d-flex justify-content-between mb-2">
-            <span class="text-muted">Patient ID:</span>
-            <span class="fw-bold font-monospace text-dark">PAT_5ADB2CC69C</span>
+            <span class="text-muted">{% if current_user and current_user.role in ('admin', 'superadmin') %}Admin ID:{% else %}Patient ID:{% endif %}</span>
+            <span class="fw-bold font-monospace text-dark">{{ current_user.patient_id if current_user else 'ID_001' }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="text-muted">Email:</span>
-            <span class="fw-medium text-dark">harshith.d@healthcare.org</span>
+            <span class="fw-medium text-dark">{{ current_user.email if current_user else 'admin@retinahealth.org' }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Role Scope:</span>
+            <span class="fw-semibold text-dark">
+              {% if current_user and current_user.role in ('admin', 'superadmin') %}
+              Super Admin &bull; Full Access
+              {% else %}
+              Standard Patient Profile
+              {% endif %}
+            </span>
           </div>
           <div class="d-flex justify-content-between">
             <span class="text-muted">Account Status:</span>
@@ -51,63 +99,116 @@
       </div>
     </div>
 
-    <!-- Right Security / Password Card -->
-    <div class="col-lg-7">
+    <!-- Right Side: Edit Profile Details & Security -->
+    <div class="col-lg-8">
+      
+      <!-- Card 1: Edit Profile Information (Change Super Admin Name / Patient Name & Email) -->
       <div class="med-card mb-4">
-        <div class="border-bottom pb-3 mb-4">
-          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-lock text-teal me-2" style="color: var(--med-primary);"></i> Security &amp; Password Update</h5>
-          <small class="text-muted">Manage your clinical account authentication credentials</small>
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+          <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: var(--med-teal-bg); color: var(--med-primary);">
+              <i class="bi bi-person-gear fs-5"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold text-dark mb-0">Edit Profile Information</h5>
+              <small class="text-muted">
+                {% if current_user and current_user.role in ('admin', 'superadmin') %}
+                Update Super Admin display name and login email (synced to .env)
+                {% else %}
+                Update your registered name and contact email address
+                {% endif %}
+              </small>
+            </div>
+          </div>
+          {% if current_user and current_user.role in ('admin', 'superadmin') %}
+          <span class="badge text-white font-monospace" style="background: #6366F1;">ADMIN CONFIG</span>
+          {% else %}
+          <span class="badge bg-light text-muted border small">USER DETAILS</span>
+          {% endif %}
         </div>
 
-        <form id="profile-password-form" onsubmit="handlePasswordUpdate(event)">
-          <div class="mb-3">
-            <label for="current-pw" class="med-form-label">Current Password</label>
-            <input type="password" class="form-control med-input" id="current-pw" placeholder="••••••••" required>
-          </div>
+        <form action="{{ url_for('profile') }}" method="POST">
+          <input type="hidden" name="action" value="update_profile">
 
           <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label for="new-pw" class="med-form-label">New Password</label>
-              <input type="password" class="form-control med-input" id="new-pw" placeholder="••••••••" required minlength="8">
+              <label for="name" class="med-form-label">
+                <span>{% if current_user and current_user.role in ('admin', 'superadmin') %}Super Admin Name{% else %}Full Name{% endif %}</span>
+              </label>
+              <input type="text" class="form-control med-input" id="name" name="name" value="{{ current_user.name if current_user else '' }}" placeholder="e.g. Super Admin" required>
+              <div class="med-form-hint">Displayed across reports, ledger, and navigation bar</div>
             </div>
+
             <div class="col-md-6">
-              <label for="confirm-new-pw" class="med-form-label">Confirm New Password</label>
-              <input type="password" class="form-control med-input" id="confirm-new-pw" placeholder="••••••••" required minlength="8">
+              <label for="email" class="med-form-label">
+                <span>Email Address / Login ID</span>
+              </label>
+              <input type="email" class="form-control med-input" id="email" name="email" value="{{ current_user.email if current_user else '' }}" placeholder="e.g. admin@retinahealth.org" required>
+              <div class="med-form-hint">Primary email used to sign in</div>
             </div>
           </div>
 
-          <button type="submit" id="btn-update-pw" class="btn btn-med-primary">
-            <i class="bi bi-check2-circle me-1"></i> Update Account Password
-          </button>
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-med-primary px-4">
+              <i class="bi bi-check2-circle me-1"></i> Save Profile Details
+            </button>
+          </div>
         </form>
-        <div id="pw-success-msg" class="alert alert-success small mt-3" style="display: none;">
-          <i class="bi bi-check-circle-fill me-1"></i> Account password updated successfully.
-        </div>
       </div>
+
+      <!-- Card 2: Change Password -->
+      <div class="med-card mb-4">
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+          <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #EEF2FF; color: #6366F1;">
+              <i class="bi bi-key-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold text-dark mb-0">Security &amp; Password Update</h5>
+              <small class="text-muted">Manage your clinical account authentication password</small>
+            </div>
+          </div>
+          <span class="badge bg-light text-muted border small px-2 py-1">Security</span>
+        </div>
+
+        <form action="{{ url_for('profile') }}" method="POST">
+          <input type="hidden" name="action" value="update_password">
+
+          <div class="mb-3">
+            <label for="current_password" class="med-form-label">
+              <span>Current Password</span>
+            </label>
+            <input type="password" class="form-control med-input" id="current_password" name="current_password" placeholder="Enter current password" required>
+            <div class="med-form-hint">Confirm your existing password to verify identity</div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="new_password" class="med-form-label">
+                <span>New Password</span>
+              </label>
+              <input type="password" class="form-control med-input" id="new_password" name="new_password" placeholder="At least 8 characters" minlength="8" required>
+              <div class="med-form-hint">Must be at least 8 characters long</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="confirm_password" class="med-form-label">
+                <span>Confirm New Password</span>
+              </label>
+              <input type="password" class="form-control med-input" id="confirm_password" name="confirm_password" placeholder="Re-type new password" minlength="8" required>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-med-outline px-4">
+              <i class="bi bi-shield-lock me-1"></i> Update Security Password
+            </button>
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 
 </div>
-
-<script>
-function handlePasswordUpdate(e) {
-  e.preventDefault();
-  var p1 = document.getElementById("new-pw").value;
-  var p2 = document.getElementById("confirm-new-pw").value;
-  if (p1 !== p2) {
-    alert("New passwords do not match.");
-    return false;
-  }
-  var btn = document.getElementById("btn-update-pw");
-  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Updating...';
-  btn.disabled = true;
-
-  setTimeout(function() {
-    btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update Account Password';
-    btn.disabled = false;
-    document.getElementById("pw-success-msg").style.display = "block";
-    document.getElementById("profile-password-form").reset();
-  }, 600);
-}
-</script>
 {% endblock %}

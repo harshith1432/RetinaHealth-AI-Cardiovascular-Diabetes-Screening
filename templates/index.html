@@ -667,7 +667,19 @@ function renderResults(data) {
   }
 
   document.getElementById("ps-overall-title").innerHTML = ps.overall_title || "";
-  document.getElementById("ps-overall-summary").innerText = ps.overall_summary || "";
+  
+  // Render 3-4 Line Dynamic Summary Tailored to Every Answer
+  if (ps.summary_lines && ps.summary_lines.length > 0) {
+    var linesHtml = '<div class="d-flex flex-column gap-2 mt-2">';
+    ps.summary_lines.forEach(function(line, idx) {
+      var iconColor = idx === 0 ? "#0F9D92" : (idx === 1 ? "#0284C7" : (idx === 2 ? "#D97706" : "#16A34A"));
+      linesHtml += '<div class="d-flex align-items-start gap-2 p-2 rounded bg-white border small text-dark"><i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color:' + iconColor + ';"></i><span>' + line + '</span></div>';
+    });
+    linesHtml += '</div>';
+    document.getElementById("ps-overall-summary").innerHTML = linesHtml;
+  } else {
+    document.getElementById("ps-overall-summary").innerText = ps.overall_summary || "";
+  }
 
   // Render 3 Findings Cards
   var findingsHtml = "";

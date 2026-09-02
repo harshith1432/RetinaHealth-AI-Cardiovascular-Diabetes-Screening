@@ -31,8 +31,16 @@ class DatabaseManager:
 
     def __init__(self):
         self.db_type = "postgres"
-        db_url = Config.DATABASE_URL or os.environ.get("DATABASE_URL")
+        self.sqlite_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "history", "retina_health.db")
+        self._refresh_params()
         
+        # Automatically check and create PostgreSQL database if missing on software start
+        self.ensure_database_exists()
+        self.init_database()
+
+    def _refresh_params(self):
+        """Refreshes database credentials dynamically from Config.DATABASE_URL or .env."""
+        db_url = Config.DATABASE_URL or os.environ.get("DATABASE_URL")
         if db_url:
             parsed = urlparse(db_url)
             self.user = unquote(parsed.username) if parsed.username else os.environ.get("PGUSER", "postgres")
@@ -46,18 +54,13 @@ class DatabaseManager:
             self.host = os.environ.get("PGHOST", "127.0.0.1")
             self.port = int(os.environ.get("PGPORT", 5432))
             self.dbname = os.environ.get("PGDATABASE", "Heartdisease")
-        
-        self.sqlite_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "history", "retina_health.db")
-        
-        # Automatically check and create PostgreSQL database if missing on software start
-        self.ensure_database_exists()
-        self.init_database()
 
     def ensure_database_exists(self) -> bool:
         """Checks PostgreSQL server and automatically creates the target database if not found."""
         if not PSYCOPG2_AVAILABLE:
             return False
 
+        self._refresh_params()
         # First check if direct connection already succeeds
         try:
             conn = psycopg2.connect(
@@ -108,6 +111,7 @@ class DatabaseManager:
 
     def get_connection(self):
         """Returns active PostgreSQL connection, auto-creating database if missing and falling back to SQLite if unreachable."""
+        self._refresh_params()
         if PSYCOPG2_AVAILABLE:
             try:
                 conn = psycopg2.connect(
@@ -194,6 +198,9 @@ class DatabaseManager:
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_screen_pat_id ON screening_records(patient_id);")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_screen_pred_id ON screening_records(prediction_id);")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_screen_email ON screening_records(user_email);")
+                cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public';")
+                created_tables = [r[0] for r in cur.fetchall()]
+                logger.info(f"PostgreSQL active database '{self.dbname}' schema verified. Tables ready: {created_tables}")
             else:
                 # SQLite Schema
                 cur.execute("""

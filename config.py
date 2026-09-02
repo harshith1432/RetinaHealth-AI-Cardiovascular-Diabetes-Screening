@@ -35,12 +35,12 @@ class DynamicConfigMeta(type):
     @property
     def SUPER_ADMIN_USERNAME(cls) -> str:
         reload_env()
-        return os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org").strip()
+        return os.environ.get("SUPER_ADMIN_USERNAME", "").strip()
 
     @property
     def SUPER_ADMIN_PASSWORD(cls) -> str:
         reload_env()
-        return os.environ.get("SUPER_ADMIN_PASSWORD", "Admin@Retina2026!")
+        return os.environ.get("SUPER_ADMIN_PASSWORD", "")
 
     @property
     def SUPER_ADMIN_NAME(cls) -> str:
@@ -88,11 +88,11 @@ class Config(metaclass=DynamicConfigMeta):
 
     @classmethod
     def get_super_admin_credentials(cls):
-        """Always re-reads fresh Super Admin credentials from .env."""
+        """Always re-reads fresh Super Admin credentials directly from .env."""
         reload_env()
         return {
-            "username": os.environ.get("SUPER_ADMIN_USERNAME", "admin@retinahealth.org").strip().lower(),
-            "password": os.environ.get("SUPER_ADMIN_PASSWORD", "Admin@Retina2026!"),
+            "username": os.environ.get("SUPER_ADMIN_USERNAME", "").strip().lower(),
+            "password": os.environ.get("SUPER_ADMIN_PASSWORD", ""),
             "name": os.environ.get("SUPER_ADMIN_NAME", "Super Admin").strip()
         }
 
