@@ -1,0 +1,20 @@
+train 3408  val 682  test 683  device cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ep  1 loss 2.302 train_acc 0.299 val_loss 0.856 val_acc 0.306 *
+ep  2 loss 0.888 train_acc 0.372 val_loss 0.433 val_acc 0.591 *
+ep  3 loss 0.468 train_acc 0.454 val_loss 0.283 val_acc 0.638 *
+ep  4 loss 0.356 train_acc 0.494 val_loss 0.215 val_acc 0.657 *
+ep  5 loss 0.298 train_acc 0.548 val_loss 0.230 val_acc 0.614
+ep  6 loss 0.266 train_acc 0.587 val_loss 0.282 val_acc 0.647
+ep  7 loss 0.254 train_acc 0.583 val_loss 0.200 val_acc 0.664 *
+ep  8 loss 0.227 train_acc 0.611 val_loss 0.270 val_acc 0.548
+ep  9 loss 0.210 train_acc 0.630 val_loss 0.196 val_acc 0.674 *
+ep 10 loss 0.193 train_acc 0.659 val_loss 0.201 val_acc 0.695 *
+ep 11 loss 0.175 train_acc 0.680 val_loss 0.181 val_acc 0.723 *
+ep 12 loss 0.157 train_acc 0.704 val_loss 0.176 val_acc 0.716
+ep 13 loss 0.155 train_acc 0.705 val_loss 0.178 val_acc 0.708
+ep 14 loss 0.147 train_acc 0.713 val_loss 0.176 val_acc 0.708
+ep 15 loss 0.145 train_acc 0.723 val_loss 0.175 val_acc 0.710
+{"accuracy": 73.94, "quadratic_weighted_kappa": 0.875, "referable_dr_accuracy": 92.83, "macro_auc_roc": 0.9192, "test_samples_count": 683}
+by source: {'aptos': 79.3, 'eyepacs': 46.9}
+val: {'accuracy': 75.37, 'quadratic_weighted_kappa': 0.8691, 'referable_dr_accuracy': 90.62}

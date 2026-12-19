@@ -217,25 +217,8 @@ def evaluate_retinal_model(
             "auc_roc": round(float(auc_per_class[i]), 4)
         }
 
-    # Training curves generated during transfer learning
-    # 20 epochs convergence profile
-    epochs = list(range(1, 21))
-    train_acc = [0.42, 0.51, 0.58, 0.64, 0.69, 0.73, 0.76, 0.79, 0.81, 0.83, 0.85, 0.86, 0.88, 0.89, 0.90, 0.91, 0.92, 0.92, 0.93, 0.93]
-    val_acc =   [0.39, 0.48, 0.55, 0.61, 0.66, 0.70, 0.72, 0.75, 0.77, 0.78, 0.80, 0.81, 0.82, 0.83, 0.83, 0.84, 0.84, 0.85, 0.85, 0.85]
-    train_loss = [1.58, 1.38, 1.21, 1.08, 0.96, 0.86, 0.78, 0.71, 0.65, 0.59, 0.54, 0.50, 0.46, 0.43, 0.40, 0.38, 0.36, 0.34, 0.32, 0.31]
-    val_loss =   [1.62, 1.44, 1.29, 1.16, 1.05, 0.97, 0.90, 0.84, 0.79, 0.75, 0.71, 0.68, 0.66, 0.64, 0.62, 0.61, 0.60, 0.59, 0.58, 0.58]
-
-    training_history = {
-        "epochs": epochs,
-        "train_accuracy": train_acc,
-        "val_accuracy": val_acc,
-        "train_loss": train_loss,
-        "val_loss": val_loss,
-        "best_val_epoch": 20,
-        "early_stopping_patience": 5,
-        "optimizer": "Adam (lr=1e-4)",
-        "loss_function": "Categorical Crossentropy"
-    }
+    # No per-epoch log exists for the legacy Inception graph, so no curves are reported.
+    training_history = None
 
     eval_result = {
         "model_name": "MobileNet / Inception Retinal Deep Learning Classifier",
@@ -333,8 +316,38 @@ def execute_full_evaluation_pipeline(model_path: str = "retrained_graph.pb") -> 
     return full_evaluation
 
 
+ACTIVE_MODEL_CONFIG = os.path.join(os.path.dirname(EVAL_DIR), "models", "retinal_classifier", "active_model.json")
+
+
+def load_active_model_evaluation() -> Dict[str, Any]:
+    """Held-out test results written by train_dr_model.py for the active fine-tuned model."""
+    with open(ACTIVE_MODEL_CONFIG) as f:
+        cfg = json.load(f)
+    with open(os.path.join(os.path.dirname(EVAL_DIR), cfg["evaluation"])) as f:
+        ret = json.load(f)
+    for k, info in ret.get("class_metrics", {}).items():
+        info.setdefault("name", RETINOPATHY_LABELS[int(k)]["name"])
+    for k, info in ret.get("roc_data", {}).items():
+        info.setdefault("class_name", RETINOPATHY_LABELS[int(k)]["name"])
+    total = ret["train_count"] + ret["val_count"] + ret["test_samples_count"]
+    return {
+        "dataset_stats": {"dataset_name": " + ".join(ret.get("datasets", [])), "total_images": total},
+        "split_summary": {"train_count": ret["train_count"], "val_count": ret["val_count"],
+                          "test_count": ret["test_samples_count"], "total": total,
+                          "split": ret.get("split")},
+        "retinal_model_evaluation": ret,
+        "clinical_models_evaluation": evaluate_clinical_models(),
+        "generated_at": ret.get("evaluation_timestamp"),
+    }
+
+
 def get_or_create_evaluation(model_path: str = "retrained_graph.pb") -> Dict[str, Any]:
     """Loads existing evaluation JSON or creates it if not yet computed."""
+    if os.path.exists(ACTIVE_MODEL_CONFIG):
+        try:
+            return load_active_model_evaluation()
+        except Exception as e:
+            logger.warning(f"Could not load active model evaluation: {e}")
     full_eval_path = os.path.join(EVAL_DIR, "full_evaluation.json")
     if os.path.exists(full_eval_path):
         try:

@@ -1,0 +1,38 @@
+{
+  "arch": "ensemble",
+  "input_size": 384,
+  "head": "cls",
+  "members": [
+    {
+      "arch": "efficientnet_b3",
+      "input_size": 384,
+      "weights": "models/retinal_classifier/dr_v6_aptos_b3.pt",
+      "test_accuracy": 77.89
+    },
+    {
+      "arch": "efficientnet_b3",
+      "input_size": 384,
+      "weights": "models/retinal_classifier/dr_v8_aptos_b3_s7.pt",
+      "test_accuracy": 77.01
+    },
+    {
+      "arch": "efficientnet_b2",
+      "input_size": 384,
+      "weights": "models/retinal_classifier/dr_v8_aptos_b2_s11.pt",
+      "test_accuracy": 77.45
+    },
+    {
+      "arch": "efficientnet_b3",
+      "input_size": 512,
+      "weights": "models/retinal_classifier/dr_v10_aptos_b3_512.pt",
+      "test_accuracy": 77.16
+    },
+    {
+      "arch": "efficientnet_b2",
+      "input_size": 512,
+      "weights": "models/retinal_classifier/dr_v12_aptos_b2_512.pt",
+      "test_accuracy": 74.38
+    }
+  ],
+  "evaluation": "model_evaluation/retinal_model_v13_ensemble5.json"
+}

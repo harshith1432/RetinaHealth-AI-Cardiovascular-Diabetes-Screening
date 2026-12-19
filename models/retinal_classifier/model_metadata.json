@@ -1,9 +1,9 @@
 {
   "model_name": "retinal_classifier",
   "display_title": "Diabetic Retinopathy 5-Stage Inception-v3 Classifier",
-  "version": "4.0.0",
-  "backbone": "Inception-v3 Frozen Graph",
-  "model_file": "retrained_graph.pb",
+  "version": "5.0.0",
+  "backbone": "Ensemble of 5 fine-tuned EfficientNet-B2/B3 (384/512 px) + Inception-v3 feature graph",
+  "model_file": "models/retinal_classifier/active_model.json",
   "classes": [
     "Grade 0: Normal",
     "Grade 1: Mild NPDR",
@@ -11,9 +11,16 @@
     "Grade 3: Severe NPDR",
     "Grade 4: PDR"
   ],
-  "explainability": "Grad-CAM Attention Heatmap (import/mixed_10/join:0)",
-  "accuracy": 61.08,
-  "macro_auc": 0.8701,
-  "macro_sensitivity": 65.12,
-  "macro_specificity": 89.89
+  "explainability": "Class activation map from EfficientNet-B3 final feature layer",
+  "accuracy": 80.53,
+  "macro_auc": 0.9459,
+  "macro_sensitivity": 71.73,
+  "macro_specificity": 95.02,
+  "quadratic_weighted_kappa": 0.8835,
+  "referable_dr_accuracy": 92.53,
+  "test_samples": 683,
+  "datasets": [
+    "aptos",
+    "eyepacs"
+  ]
 }

@@ -8,6 +8,8 @@
 
 {% block content %}
 {% set ret_eval = eval_data.retinal_model_evaluation or eval_data %}
+{% set n_test = ret_eval.test_samples_count or 167 %}
+{% set split_info = eval_data.split_summary or {} %}
 
 <div class="container-fluid px-lg-4">
 
@@ -17,7 +19,7 @@
       <div>
         <span class="med-role-badge mb-2 d-inline-block">ACADEMIC &bull; MODEL VALIDATION</span>
         <h2 class="fw-bold mb-1 text-dark">Model Performance & Academic Validation</h2>
-        <div class="small text-muted font-monospace">Held-Out Test Set (N=167) &bull; Stratified 70/15/15 Data Split (Seed=42)</div>
+        <div class="small text-muted font-monospace">Held-Out Test Set (N={{ n_test }}) &bull; {{ split_info.split or 'Stratified 70/15/15 Data Split' }} &bull; Train {{ split_info.train_count }} / Val {{ split_info.val_count }} / Test {{ split_info.test_count }}</div>
       </div>
       <div>
         <a href="{{ url_for('index') }}" class="btn btn-med-primary d-inline-flex align-items-center gap-2">
@@ -38,7 +40,7 @@
         <small class="text-muted">A simple guide explaining the AI accuracy, predictions, and charts in plain language.</small>
       </div>
       <span class="badge bg-white text-dark border shadow-sm px-3 py-2 fw-semibold">
-        <i class="bi bi-shield-check text-success me-1"></i> 87% Diagnostic Capability (AUC: 0.87)
+        <i class="bi bi-shield-check text-success me-1"></i> {{ ret_eval.accuracy }}% Test Accuracy (AUC: {{ ret_eval.macro_auc_roc }})
       </span>
     </div>
 
@@ -68,7 +70,7 @@
             <h6 class="fw-bold text-dark mb-0">How Predictable &amp; Accurate Is It?</h6>
           </div>
           <p class="small text-muted mb-0" style="line-height: 1.6;">
-            The system achieves an overall <strong>AUC of 0.87</strong> (out of 1.0), meaning it accurately distinguishes healthy eyes from affected eyes in nearly <strong>9 out of 10 cases</strong>. It is especially sharp at catching serious/advanced disease stages where quick doctor follow-up is needed.
+            On {{ n_test }} eye images it never saw during training, the system graded <strong>{{ ret_eval.accuracy }}%</strong> exactly right across all 5 stages, with an overall <strong>AUC of {{ ret_eval.macro_auc_roc }}</strong> (out of 1.0).{% if ret_eval.referable_dr_accuracy %} For the key decision of whether a patient needs referral (moderate disease or worse), it was right in <strong>{{ ret_eval.referable_dr_accuracy }}%</strong> of cases.{% endif %} It is especially sharp at catching serious/advanced disease stages where quick doctor follow-up is needed.
           </p>
         </div>
       </div>
@@ -84,7 +86,7 @@
           </div>
           <ul class="small text-muted ps-3 mb-0" style="line-height: 1.6;">
             <li><strong>ROC Curve (Left):</strong> The closer the colored lines are to the top-left corner, the fewer false alarms the AI produces.</li>
-            <li><strong>5×5 Grid (Right):</strong> The green diagonal boxes show exactly where the AI matched expert doctor diagnoses on 167 real eye tests.</li>
+            <li><strong>5×5 Grid (Right):</strong> The green diagonal boxes show exactly where the AI matched expert doctor diagnoses on {{ n_test }} held-out eye images.</li>
           </ul>
         </div>
       </div>
@@ -97,7 +99,7 @@
       <div class="med-stat-card text-center">
         <span class="med-stat-label">Test Accuracy</span>
         <div class="med-stat-val val-primary">{{ ret_eval.accuracy }}%</div>
-        <small class="text-muted" style="font-size: 0.74rem;">Held-Out (N=167)</small>
+        <small class="text-muted" style="font-size: 0.74rem;">Held-Out (N={{ n_test }})</small>
       </div>
     </div>
     <div class="col-lg-2 col-md-4 col-6">
@@ -159,7 +161,7 @@
         <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
           <div>
             <h5 class="fw-bold text-dark mb-0"><i class="bi bi-grid-3x3 text-teal me-2" style="color: var(--med-primary);"></i> 5×5 Confusion Matrix</h5>
-            <small class="text-muted">Held-out test cohort predictions (N=167)</small>
+            <small class="text-muted">Held-out test cohort predictions (N={{ n_test }})</small>
           </div>
           <span class="badge bg-light text-dark border small px-2 py-1">Accuracy: {{ ret_eval.accuracy }}%</span>
         </div>
@@ -212,7 +214,7 @@
             <h5 class="fw-bold text-dark mb-0"><i class="bi bi-activity text-teal me-2" style="color: var(--med-primary);"></i> Training &amp; Validation Dynamics</h5>
             <small class="text-muted">Loss and accuracy progression over transfer learning epochs</small>
           </div>
-          <span class="badge bg-light text-dark border small px-2 py-1">Epochs: 20</span>
+          <span class="badge bg-light text-dark border small px-2 py-1">Epochs: {{ ret_eval.training_history.epochs|length if ret_eval.training_history else 'n/a' }}</span>
         </div>
         <div style="height: 260px; position: relative;">
           <canvas id="trainingChart"></canvas>
@@ -230,11 +232,11 @@
         <div class="d-flex flex-column gap-2 small">
           <div class="p-2 bg-light rounded d-flex justify-content-between">
             <span class="text-muted">Vision Architecture:</span>
-            <span class="fw-bold text-dark">Inception-v3 Transfer Learning</span>
+            <span class="fw-bold text-dark">{{ ret_eval.model_name or 'Inception-v3 Transfer Learning' }}</span>
           </div>
           <div class="p-2 bg-light rounded d-flex justify-content-between">
             <span class="text-muted">Input Tensor Shape:</span>
-            <span class="fw-bold text-dark">[1, 299, 299, 3] Normalized</span>
+            <span class="fw-bold text-dark">{{ ret_eval.input_dimensions or '299x299x3' }} (Ben Graham preprocessed)</span>
           </div>
           <div class="p-2 bg-light rounded d-flex justify-content-between">
             <span class="text-muted">Latent Bottleneck Layer:</span>
@@ -246,8 +248,24 @@
           </div>
           <div class="p-2 bg-light rounded d-flex justify-content-between">
             <span class="text-muted">Dataset Cohort (Total):</span>
-            <span class="fw-bold text-dark">1,111 High-Resolution Fundus Images</span>
+            <span class="fw-bold text-dark">{{ "{:,}".format(eval_data.dataset_stats.total_images or 0) }} Fundus Images ({{ (ret_eval.datasets or ['eyepacs'])|join(' + ')|upper }})</span>
           </div>
+          {% if ret_eval.quadratic_weighted_kappa %}
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Quadratic Weighted Kappa (test):</span>
+            <span class="fw-bold text-dark">{{ ret_eval.quadratic_weighted_kappa }}</span>
+          </div>
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Referable DR Accuracy (test):</span>
+            <span class="fw-bold text-dark">{{ ret_eval.referable_dr_accuracy }}%</span>
+          </div>
+          {% endif %}
+          {% if ret_eval.test_accuracy_by_source %}
+          <div class="p-2 bg-light rounded d-flex justify-content-between">
+            <span class="text-muted">Test Accuracy by Source:</span>
+            <span class="fw-bold text-dark">{% for k, v in ret_eval.test_accuracy_by_source.items() %}{{ k|upper }} {{ v }}%{% if not loop.last %} &bull; {% endif %}{% endfor %}</span>
+          </div>
+          {% endif %}
         </div>
       </div>
     </div>

@@ -25,3 +25,6 @@ reportlab>=4.0.0
 # Production WSGI Servers
 waitress>=2.1.2
 gunicorn>=21.2.0; platform_system != "Windows"
+# Fine-tuned DR grading model (services/dr_torch_model.py)
+torch>=2.2.0
+timm>=1.0.0

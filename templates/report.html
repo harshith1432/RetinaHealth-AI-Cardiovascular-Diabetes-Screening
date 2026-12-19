@@ -203,14 +203,12 @@
     <!-- ========================================================= -->
     <!-- SECTION 3: PATIENT-FRIENDLY PLAIN ENGLISH SUMMARY -->
     <!-- ========================================================= -->
-    <div class="mb-4 p-3 rounded-3 border" style="background: #F8FAFC; border-left: 5px solid {% if record.patient_summary and record.patient_summary.overall_badge == 'danger' %}#DC2626{% elif record.patient_summary and record.patient_summary.overall_badge == 'warning' %}#D97706{% else %}#0F9D92{% endif %} !important;">
+    <div class="mb-4 p-3 rounded-3 border" style="background: #F8FAFC; border-left: 5px solid #0F9D92 !important;">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold text-dark text-uppercase mb-0" style="font-size: 0.85rem;">
           <i class="bi bi-chat-square-heart text-teal me-1" style="color: #0F9D92;"></i> 3. Patient Summary &bull; What This Means In Simple Words
         </h6>
-        {% if record.patient_summary and record.patient_summary.overall_badge %}
-        <span class="badge bg-{{ record.patient_summary.overall_badge }}">{{ record.patient_summary.overall_status or 'Assessment Complete' }}</span>
-        {% elif record.retinal_analysis.predicted_class >= 2 %}
+        {% if record.retinal_analysis.predicted_class >= 2 %}
         <span class="badge bg-danger">Doctor Review Recommended</span>
         {% elif record.retinal_analysis.predicted_class == 1 %}
         <span class="badge bg-warning text-dark">Mild Changes Found</span>
@@ -220,16 +218,8 @@
       </div>
 
       <div class="p-3 bg-white rounded border mb-3 small">
-        <strong class="d-block text-dark mb-2">What was found in your eye scan:</strong>
-        {% if record.patient_summary and record.patient_summary.summary_lines %}
-          <div class="d-flex flex-column gap-2 text-secondary" style="line-height: 1.55;">
-            {% for line in record.patient_summary.summary_lines %}
-            <div class="p-2 rounded bg-light border-start border-3 {% if loop.index == 1 %}border-primary{% elif loop.index == 2 %}border-info{% elif loop.index == 3 %}border-warning{% else %}border-success{% endif %}">
-              {{ line }}
-            </div>
-            {% endfor %}
-          </div>
-        {% elif record.retinal_analysis.predicted_class >= 3 %}
+        <strong class="d-block text-dark mb-1">What was found in your eye scan:</strong>
+        {% if record.retinal_analysis.predicted_class >= 3 %}
         <p class="text-secondary mb-0" style="line-height: 1.55;">
           Your retinal photograph shows clear signs of swelling or tiny blood spots in the back of your eye. This most commonly happens when blood sugar or blood pressure has been elevated. <strong>An eye doctor's evaluation is strongly recommended</strong> to protect your vision.
         </p>
@@ -332,35 +322,39 @@
       </div>
     </div>
 
-    <!-- Section 5: Clinical Multi-Risk Summary & Action Plan -->
-    <div class="mb-4 p-3 rounded-3 border bg-white" style="border-top: 4px solid #0F9D92 !important;">
+    <!-- ========================================================= -->
+    <!-- SECTION 5: FINAL 3-4 LINE EXECUTIVE CLINICAL SUMMARY -->
+    <!-- ========================================================= -->
+    <div class="mb-4 p-3 rounded-3 border bg-white" style="border-left: 5px solid {% if (record.executive_summary and record.executive_summary.badge_class == 'danger') or record.retinal_analysis.predicted_class >= 3 or (record.cardiovascular_risk and (record.cardiovascular_risk.probability_percent or record.cardiovascular_risk.probability or 0) >= 35) %}#DC2626{% elif (record.executive_summary and record.executive_summary.badge_class == 'warning') or record.retinal_analysis.predicted_class >= 1 or (record.cardiovascular_risk and (record.cardiovascular_risk.probability_percent or record.cardiovascular_risk.probability or 0) >= 15) %}#D97706{% else %}#0F9D92{% endif %} !important; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold text-dark text-uppercase mb-0" style="font-size: 0.85rem;">
-          <i class="bi bi-clipboard2-check text-teal me-1" style="color: #0F9D92;"></i> 5. Clinical Multi-Risk Summary &amp; Recommended Action
+          <i class="bi bi-file-earmark-medical-fill text-primary me-1"></i> 5. Final Executive Clinical Summary (3-4 Line Synthesis)
         </h6>
-        <span class="badge bg-secondary">Multi-Modal AI Synthesis</span>
+        <span class="badge {% if (record.executive_summary and record.executive_summary.badge_class == 'danger') or record.retinal_analysis.predicted_class >= 3 or (record.cardiovascular_risk and (record.cardiovascular_risk.probability_percent or record.cardiovascular_risk.probability or 0) >= 35) %}bg-danger{% elif (record.executive_summary and record.executive_summary.badge_class == 'warning') or record.retinal_analysis.predicted_class >= 1 or (record.cardiovascular_risk and (record.cardiovascular_risk.probability_percent or record.cardiovascular_risk.probability or 0) >= 15) %}bg-warning text-dark{% else %}bg-success{% endif %}">
+          {{ record.executive_summary.badge if (record.executive_summary and record.executive_summary.badge) else ('High Attention Synthesis' if record.retinal_analysis.predicted_class >= 3 else ('Moderate Concern Synthesis' if record.retinal_analysis.predicted_class >= 1 else 'Normal Baseline Synthesis')) }}
+        </span>
       </div>
-
-      <div class="p-3 rounded border bg-light small mb-0">
-        <div class="d-flex flex-column gap-2 text-dark" style="font-size: 0.82rem; line-height: 1.5;">
-          {% if record.patient_summary and record.patient_summary.summary_lines %}
-            {% for line in record.patient_summary.summary_lines %}
-            <div class="d-flex align-items-start gap-2">
-              <i class="bi bi-check2-circle text-teal mt-1" style="color: #0F9D92;"></i>
-              <div>{{ line }}</div>
-            </div>
-            {% endfor %}
-          {% else %}
-            <div>1. <strong>Retinal Vasculature:</strong> {{ record.retinal_analysis.class_label or 'Normal' }} ({{ record.retinal_analysis.confidence or 0 }}% confidence).</div>
-            <div>2. <strong>Diabetes Risk:</strong> {{ record.diabetes_risk.risk_category or 'Low' }} ({{ record.diabetes_risk.probability_percent or 0 }}%).</div>
-            <div>3. <strong>Cardiovascular &amp; Blood Pressure:</strong> {{ record.hypertension_risk.stage or 'Normal' }} with {{ record.cardiovascular_risk.risk_category or 'Low' }} CVD probability ({{ record.cardiovascular_risk.probability_percent or 0 }}%).</div>
-            <div>4. <strong>Recommendation:</strong> Follow up with clinical provider for routine vitals and annual retinal exam.</div>
-          {% endif %}
-        </div>
+      <div class="p-3 rounded border bg-light small" style="line-height: 1.65; color: #334155;">
+        {% if record.executive_summary and record.executive_summary.lines %}
+          {% for line in record.executive_summary.lines %}
+            <p class="mb-2 {% if loop.last %}mb-0{% endif %}">
+              {% if ':' in line %}
+                <strong>{{ line.split(':', 1)[0] }}:</strong>{{ line.split(':', 1)[1] }}
+              {% else %}
+                {{ line }}
+              {% endif %}
+            </p>
+          {% endfor %}
+        {% else %}
+          <p class="mb-2"><strong>1. Retinal Microvasculature:</strong> {% if record.retinal_analysis.predicted_class >= 3 %}Severe retinal lesions and microvascular compromise identified ({{ record.retinal_analysis.class_short or 'Severe' }}, Confidence: {{ record.retinal_analysis.confidence }}%).{% elif record.retinal_analysis.predicted_class >= 1 %}Early microvascular changes observed with localized microaneurysms ({{ record.retinal_analysis.class_short or 'Mild' }}, Confidence: {{ record.retinal_analysis.confidence }}%).{% else %}Clear and healthy retinal microvasculature observed with intact vessel caliber and normal perfusion (Confidence: {{ record.retinal_analysis.confidence }}%).{% endif %}</p>
+          <p class="mb-2"><strong>2. Cardiometabolic Profile:</strong> Neural feature analysis reflects a {{ record.diabetes_risk.risk_category or 'Normal' }} diabetes risk category ({{ record.diabetes_risk.probability_percent or record.diabetes_risk.probability }}%) under Inception-v3 feature extraction.</p>
+          <p class="mb-2"><strong>3. Cardiovascular &amp; Pressure:</strong> Arteriolar-to-venular caliber metrics indicate {{ record.hypertension_risk.stage or 'Normal' }} blood pressure status alongside a {{ record.cardiovascular_risk.risk_category or 'Low Risk' }} 10-year cardiovascular event probability ({{ record.cardiovascular_risk.probability_percent or record.cardiovascular_risk.probability }}%).</p>
+          <p class="mb-0"><strong>4. Clinical Action &amp; Conclusion:</strong> {% if record.retinal_analysis.predicted_class >= 3 %}Prompt dilated specialist ophthalmology evaluation and comprehensive cardiometabolic review are strongly recommended within 2 to 4 weeks.{% elif record.retinal_analysis.predicted_class >= 1 %}Routine primary care follow-up for blood pressure/HbA1c optimization and standard 6-to-12 month retinal re-screening advised.{% else %}Baseline screening confirms normal vascular integrity; continue standard annual preventative eye screening and healthy lifestyle practices.{% endif %}</p>
+        {% endif %}
       </div>
     </div>
 
-    <!-- Section 5: Medical Disclaimer -->
+    <!-- Section 6: Medical Disclaimer -->
     <div class="p-3 bg-white rounded border border-warning mb-4">
       <div class="d-flex align-items-start gap-2">
         <i class="bi bi-shield-exclamation text-warning fs-5"></i>

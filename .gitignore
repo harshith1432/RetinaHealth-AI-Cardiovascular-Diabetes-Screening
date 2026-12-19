@@ -47,3 +47,7 @@ htmlcov/
 # Large temporary datasets/dumps if applicable
 temp/
 tmp/
+.venv-train/
+.cache_bg_*.npy
+models/retinal_classifier/*.pt
+dataset_aptos/

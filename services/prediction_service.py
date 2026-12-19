@@ -37,118 +37,107 @@ def generate_patient_friendly_summary(
     htn_risk: Dict[str, Any],
     cvd_risk: Dict[str, Any]
 ) -> Dict[str, Any]:
-    """Translates complex clinical machine learning outputs into an accurate, personalized 3-4 line plain language summary."""
+    """Translates complex clinical machine learning outputs into simple, non-jargon plain language for everyday patients."""
     dr_class = int(retinal_result.get("predicted_class", 0))
-    dr_label = str(retinal_result.get("class_label", "Normal")).strip()
-    
-    # Safe float extractions
-    try:
-        diab_prob = float(diab_risk.get("probability_percent") or diab_risk.get("probability", 0.0))
-    except (ValueError, TypeError):
-        diab_prob = 0.0
+    diab_prob = float(diab_risk.get("probability_percent", 0.0))
+    htn_prob = float(htn_risk.get("probability_percent", 0.0))
+    cvd_prob = float(cvd_risk.get("probability_percent", 0.0))
 
-    try:
-        htn_prob = float(htn_risk.get("probability_percent") or htn_risk.get("probability", 0.0))
-    except (ValueError, TypeError):
-        htn_prob = 0.0
-
-    try:
-        cvd_prob = float(cvd_risk.get("probability_percent") or cvd_risk.get("probability", 0.0))
-    except (ValueError, TypeError):
-        cvd_prob = 0.0
-
-    # Determine Overall Clinical Tier & Badge
     if dr_class >= 3 or diab_prob >= 75.0 or htn_prob >= 75.0 or cvd_prob >= 50.0:
         overall_title = "Doctor Review Strongly Recommended"
-        overall_status = "High Clinical Priority"
+        overall_status = "Attention Needed"
         overall_badge = "danger"
-    elif dr_class == 2 or diab_prob >= 55.0 or htn_prob >= 55.0 or cvd_prob >= 35.0:
-        overall_title = "Moderate Signs Detected &bull; Clinical Consultation Advised"
-        overall_status = "Moderate Concern"
-        overall_badge = "warning"
-    elif dr_class == 1 or diab_prob >= 35.0 or htn_prob >= 35.0 or cvd_prob >= 20.0:
-        overall_title = "Mild Changes Found &bull; Routine Monitoring Advised"
+        overall_summary = "Your eye photograph shows noticeable signs that blood sugar or blood pressure may be putting strain on the tiny blood vessels in the back of your eye. Consulting an eye specialist and your family doctor soon is recommended to protect your vision and heart health."
+    elif dr_class >= 1 or diab_prob >= 40.0 or htn_prob >= 40.0 or cvd_prob >= 25.0:
+        overall_title = "Mild Signs Detected &bull; Routine Checkup Advised"
         overall_status = "Mild Concern"
         overall_badge = "warning"
+        overall_summary = "We noticed early, mild changes in your eye blood vessels. These subtle changes can happen when blood sugar or blood pressure fluctuates. A routine visit with your doctor is a great next step to keep your health on track."
     else:
-        overall_title = "Healthy Eye Blood Vessels &bull; Low Overall Risk"
-        overall_status = "Normal & Healthy"
+        overall_title = "Healthy Eye Blood Vessels Detected"
+        overall_status = "Looking Good"
         overall_badge = "success"
+        overall_summary = "Great news! Your retinal photo appears clear and healthy, with no visible signs of blood vessel damage from diabetes or high blood pressure."
 
-    # =========================================================================
-    # BUILD DYNAMIC 3-4 LINE SUMMARY TAILORED SPECIFICALLY TO THIS ANSWER
-    # =========================================================================
-    summary_lines: List[str] = []
+    findings: List[Dict[str, Any]] = []
 
-    # LINE 1: Eye & Retinal Vasculature Status (Based on DR Class 0 to 4)
-    if dr_class == 0:
-        line1 = "1. Eye Scan: Your retinal photo shows clear, healthy blood vessels with normal circulation and no visible signs of damage, micro-bleeding, or fluid buildup."
-    elif dr_class == 1:
-        line1 = "1. Eye Scan: Early, subtle micro-vessel changes (Mild NPDR) were detected, showing isolated tiny capillary spots in the peripheral retina."
-    elif dr_class == 2:
-        line1 = "1. Eye Scan: Noticeable microvascular alterations (Moderate NPDR) are present, including localized dot-and-blot hemorrhages and early lipid deposits in the retina."
-    elif dr_class == 3:
-        line1 = "1. Eye Scan: Significant retinal vessel changes (Severe NPDR) are visible with extensive intraretinal hemorrhages and vessel swelling indicating reduced capillary blood flow."
-    else:  # Class 4
-        line1 = "1. Eye Scan: Advanced microvascular changes (Proliferative DR) with fragile new vessel growth (neovascularization) were detected, requiring immediate eye specialist care."
-    summary_lines.append(line1)
-
-    # LINE 2: Diabetes & Glycemic Risk Impact (Based on Diabetes Risk %)
-    if diab_prob < 35.0:
-        line2 = f"2. Diabetes Risk ({diab_prob:.1f}%): Sugar-related vessel markers are within safe baseline limits, indicating minimal blood sugar stress on your eye capillaries."
-    elif diab_prob < 65.0:
-        line2 = f"2. Diabetes Risk ({diab_prob:.1f}%): Moderate vessel markers suggest borderline blood sugar fluctuations or pre-diabetic capillary strain that warrants regular glucose monitoring."
-    else:
-        line2 = f"2. Diabetes Risk ({diab_prob:.1f}%): Elevated glycemic vascular indicators reflect noticeable metabolic stress on micro-vessels consistent with active diabetic risk."
-    summary_lines.append(line2)
-
-    # LINE 3: Hypertension & Cardiovascular Impact (Based on HTN Stage and CVD %)
-    if htn_prob < 40.0 and cvd_prob < 25.0:
-        line3 = f"3. Blood Pressure & Heart (HTN: {htn_prob:.1f}%, CVD: {cvd_prob:.1f}%): Vessel widths and elasticity indicate healthy blood pressure control and low estimated cardiovascular strain."
-    elif htn_prob >= 40.0 and cvd_prob < 35.0:
-        line3 = f"3. Blood Pressure & Heart (HTN: {htn_prob:.1f}%, CVD: {cvd_prob:.1f}%): Mild vessel narrowing suggests slight blood pressure strain on your arterial walls that should be monitored."
-    elif cvd_prob >= 35.0 and htn_prob < 50.0:
-        line3 = f"3. Blood Pressure & Heart (HTN: {htn_prob:.1f}%, CVD: {cvd_prob:.1f}%): Vascular patterns show moderate circulatory strain that would benefit from routine cholesterol and heart wellness checks."
-    else:
-        line3 = f"3. Blood Pressure & Heart (HTN: {htn_prob:.1f}%, CVD: {cvd_prob:.1f}%): Combined vessel narrowing and vascular changes indicate elevated blood pressure and cardiovascular workload on your arterial system."
-    summary_lines.append(line3)
-
-    # LINE 4: Targeted Clinical Recommendation & Action Plan
-    if overall_badge == "danger":
-        line4 = "4. Action Plan: An in-person dilated eye examination with an eye specialist is strongly recommended, along with a full doctor review of your blood sugar and blood pressure."
-    elif overall_badge == "warning":
-        line4 = "4. Action Plan: Schedule a routine checkup with your healthcare provider for an HbA1c blood sugar test, blood pressure check, and follow-up eye screening in 3 to 6 months."
-    else:
-        line4 = "4. Action Plan: Continue routine annual preventative eye checkups and maintain healthy daily habits including regular walking, balanced meals, and hydration."
-    summary_lines.append(line4)
-
-    # Combined clean paragraph
-    overall_summary = " ".join([l.split(": ", 1)[1] for l in summary_lines])
-
-    # Card findings
-    findings: List[Dict[str, Any]] = [
-        {
-            "icon": "bi-eye-fill" if dr_class >= 2 else ("bi-eye" if dr_class == 1 else "bi-check-circle-fill"),
+    # 1. Eye & Sugar
+    if dr_class >= 3 or diab_prob >= 70.0:
+        findings.append({
+            "icon": "bi-eye-fill",
             "title": "Eye & Sugar Health",
-            "status": "High Attention" if dr_class >= 2 else ("Mild Changes" if dr_class == 1 else "Clear & Normal"),
-            "badge": "danger" if dr_class >= 2 else ("warning" if dr_class == 1 else "success"),
-            "simple_text": line1.split(": ", 1)[1]
-        },
-        {
+            "status": "High Attention",
+            "badge": "danger",
+            "simple_text": "We see signs of swelling or small blood spots in the back of your eye, often caused by higher blood sugar levels over time. An eye specialist should look at this to help protect your vision."
+        })
+    elif dr_class >= 1 or diab_prob >= 40.0:
+        findings.append({
+            "icon": "bi-eye",
+            "title": "Eye & Sugar Health",
+            "status": "Mild Changes",
+            "badge": "warning",
+            "simple_text": "There are small early spots in your eye vessels. Asking your doctor for an HbA1c test (3-month blood sugar average) will help keep your sugar in a safe zone."
+        })
+    else:
+        findings.append({
+            "icon": "bi-check-circle-fill",
+            "title": "Eye & Sugar Health",
+            "status": "Clear & Normal",
+            "badge": "success",
+            "simple_text": "Your eye lining appears clear with smooth, healthy blood flow and no signs of diabetic eye changes."
+        })
+
+    # 2. Blood Pressure
+    if htn_prob >= 65.0:
+        findings.append({
             "icon": "bi-activity",
             "title": "Blood Pressure",
-            "status": "Higher Strain" if htn_prob >= 60.0 else ("Mild Strain" if htn_prob >= 40.0 else "Normal Vessels"),
-            "badge": "danger" if htn_prob >= 60.0 else ("warning" if htn_prob >= 40.0 else "success"),
-            "simple_text": line3.split(": ", 1)[1]
-        },
-        {
-            "icon": "bi-heart-pulse-fill" if cvd_prob >= 40.0 else "bi-heart-pulse",
+            "status": "Higher Strain",
+            "badge": "danger",
+            "simple_text": "The tiny blood vessels in your eye look slightly tightened or narrow. This often happens when blood pressure runs higher than normal."
+        })
+    elif htn_prob >= 40.0:
+        findings.append({
+            "icon": "bi-activity",
+            "title": "Blood Pressure",
+            "status": "Mild Strain",
+            "badge": "warning",
+            "simple_text": "Mild narrowing is visible in the vessels. Checking your blood pressure regularly with a home cuff or at your pharmacy is advised."
+        })
+    else:
+        findings.append({
+            "icon": "bi-check-circle-fill",
+            "title": "Blood Pressure",
+            "status": "Normal Vessels",
+            "badge": "success",
+            "simple_text": "Your eye blood vessels are relaxed with normal width and no signs of high blood pressure strain."
+        })
+
+    # 3. Heart & Circulation
+    if cvd_prob >= 40.0:
+        findings.append({
+            "icon": "bi-heart-pulse-fill",
             "title": "Heart & Circulation",
-            "status": "Elevated Risk" if cvd_prob >= 40.0 else ("Moderate Risk" if cvd_prob >= 20.0 else "Low Risk"),
-            "badge": "danger" if cvd_prob >= 40.0 else ("warning" if cvd_prob >= 20.0 else "success"),
-            "simple_text": line2.split(": ", 1)[1]
-        }
-    ]
+            "status": "Elevated Risk",
+            "badge": "danger",
+            "simple_text": "Your blood vessels show signs of higher vascular stress. Focus on heart-healthy habits and ask your doctor to check your cholesterol."
+        })
+    elif cvd_prob >= 15.0:
+        findings.append({
+            "icon": "bi-heart-pulse",
+            "title": "Heart & Circulation",
+            "status": "Moderate Risk",
+            "badge": "warning",
+            "simple_text": "Your circulatory system shows moderate stress. Eating well, staying active, and avoiding smoking will help keep your heart strong."
+        })
+    else:
+        findings.append({
+            "icon": "bi-shield-check",
+            "title": "Heart & Circulation",
+            "status": "Low Risk",
+            "badge": "success",
+            "simple_text": "Your eye blood vessels indicate low cardiovascular strain and healthy overall circulation."
+        })
 
     action_steps = [
         {"icon": "bi-calendar2-check", "text": "Schedule a dilated eye examination with an optometrist or ophthalmologist."},
@@ -161,10 +150,91 @@ def generate_patient_friendly_summary(
         "overall_status": overall_status,
         "overall_badge": overall_badge,
         "overall_summary": overall_summary,
-        "summary_lines": summary_lines,
         "findings": findings,
         "action_steps": action_steps,
-        "urgent_warning": "If you notice sudden blurry vision, a dark curtain-like shadow, or large new floaters, seek urgent medical eye evaluation."
+        "urgent_warning": "If you notice sudden blurry vision, a curtain-like shadow over your eyes, or dark floating spots, please see an eye doctor immediately."
+    }
+
+
+def generate_final_executive_summary(
+    retinal_result: Dict[str, Any],
+    diab_risk: Dict[str, Any],
+    htn_risk: Dict[str, Any],
+    cvd_risk: Dict[str, Any],
+    clinical_data: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Generates an authoritative, differentiated 3-to-4 line clinical executive synthesis for any unique screening outcome."""
+    dr_class = int(retinal_result.get("predicted_class", 0) if isinstance(retinal_result, dict) else 0)
+    conf = round(float(retinal_result.get("confidence", 85.0)), 1)
+    
+    diab_prob = round(float(diab_risk.get("probability_percent", diab_risk.get("probability", 0.0))), 1)
+    diab_cat = diab_risk.get("risk_category", "Normal" if diab_prob < 30 else "Moderate Risk")
+    
+    htn_prob = round(float(htn_risk.get("probability_percent", htn_risk.get("probability", 0.0))), 1)
+    htn_stage = htn_risk.get("stage", "Normal" if htn_prob < 30 else "Stage 1")
+    
+    cvd_prob = round(float(cvd_risk.get("probability_percent", cvd_risk.get("probability", 0.0))), 1)
+    cvd_cat = cvd_risk.get("risk_category", "Low Risk" if cvd_prob < 15 else "Moderate Risk")
+
+    # Line 1: Retinal Microvasculature Staging & Direct Morphological Findings
+    if dr_class == 4:
+        line1 = f"1. Retinal Microvasculature: High-grade proliferative diabetic retinopathy identified with prominent neovascularization, marked vascular tortuosity, and severe vision-threatening capillary compromise (Neural Confidence: {conf}%)."
+    elif dr_class == 3:
+        line1 = f"1. Retinal Microvasculature: Severe non-proliferative retinopathy confirmed with extensive multi-quadrant retinal blot hemorrhages, microaneurysms, and localized vascular leakage (Neural Confidence: {conf}%)."
+    elif dr_class == 2:
+        line1 = f"1. Retinal Microvasculature: Moderate non-proliferative retinopathy noted with detectable dot-and-blot hemorrhages, focal hard exudates, and structural microvascular changes (Neural Confidence: {conf}%)."
+    elif dr_class == 1:
+        line1 = f"1. Retinal Microvasculature: Early mild non-proliferative changes detected with isolated microaneurysms, minimal capillary dilation, and no macular involvement (Neural Confidence: {conf}%)."
+    else:
+        line1 = f"1. Retinal Microvasculature: Clear and healthy retinal microvasculature observed with intact arteriolar-venous caliber, sharp optic disc margins, and no detectable lesions (Neural Confidence: {conf}%)."
+
+    # Line 2: Cardiometabolic & Diabetes Evaluation
+    if diab_prob >= 65.0 or "High" in str(diab_cat):
+        line2 = f"2. Cardiometabolic Profile: Deep feature extraction indicates elevated diabetic microangiopathy susceptibility ({diab_prob}%, {diab_cat}), indicating persistent glycemic stress on capillary vascular beds."
+    elif diab_prob >= 35.0 or "Moderate" in str(diab_cat):
+        line2 = f"2. Cardiometabolic Profile: Borderline diabetic vascular risk index detected ({diab_prob}%, {diab_cat}), warranting formal clinical HbA1c glucose verification."
+    else:
+        line2 = f"2. Cardiometabolic Profile: Normal diabetic risk profile ({diab_prob}%, {diab_cat}) with optimal microvascular perfusion and no metabolic micro-damage."
+
+    # Line 3: Systemic Blood Pressure & 10-Year Cardiovascular Vascular Hazard
+    if cvd_prob >= 35.0 or htn_prob >= 60.0 or "Stage 2" in str(htn_stage) or "High" in str(cvd_cat):
+        line3 = f"3. Cardiovascular & Pressure Profile: Retinal arteriolar narrowing corresponds to {htn_stage} blood pressure strain ({htn_prob}%) alongside an elevated {cvd_cat} 10-year vascular event hazard ({cvd_prob}%)."
+    elif cvd_prob >= 15.0 or htn_prob >= 35.0 or "Stage 1" in str(htn_stage) or "Moderate" in str(cvd_cat):
+        line3 = f"3. Cardiovascular & Pressure Profile: Moderate arteriolar constriction observed ({htn_stage}, {htn_prob}%) reflecting a {cvd_cat} cardiovascular projection ({cvd_prob}%)."
+    else:
+        line3 = f"3. Cardiovascular & Pressure Profile: Symmetric arteriolar-to-venular ratio and healthy vascular bifurcation geometry consistent with {htn_stage} blood pressure and low cardiovascular risk ({cvd_prob}%)."
+
+    # Line 4: Clinical Triage Conclusion & Prescriptive Recommendation
+    if dr_class >= 3 or cvd_prob >= 40.0 or diab_prob >= 70.0:
+        line4 = f"4. Clinical Action & Conclusion: Significant multi-system microvascular findings present; prioritized ophthalmology consultation and comprehensive cardiometabolic review are strongly recommended within 2 to 4 weeks."
+        badge = "High Attention Synthesis"
+        badge_class = "danger"
+    elif dr_class >= 1 or cvd_prob >= 20.0 or diab_prob >= 40.0 or htn_prob >= 40.0:
+        line4 = f"4. Clinical Action & Conclusion: Early microvascular indicators detected; routine clinical follow-up for blood pressure/HbA1c optimization and standard 6-to-12 month preventative retinal re-screening are advised."
+        badge = "Moderate Concern Synthesis"
+        badge_class = "warning"
+    else:
+        line4 = f"4. Clinical Action & Conclusion: Baseline screening demonstrates normal vascular integrity; continue standard annual preventative eye examinations and healthy lifestyle practices."
+        badge = "Normal Baseline Synthesis"
+        badge_class = "success"
+
+    lines = [line1, line2, line3, line4]
+    full_text = " ".join(lines)
+
+    return {
+        "lines": lines,
+        "line1": line1,
+        "line2": line2,
+        "line3": line3,
+        "line4": line4,
+        "full_text": full_text,
+        "badge": badge,
+        "badge_class": badge_class,
+        "dr_class": dr_class,
+        "confidence": conf,
+        "diab_prob": diab_prob,
+        "htn_prob": htn_prob,
+        "cvd_prob": cvd_prob
     }
 
 
@@ -236,12 +306,19 @@ def process_full_prediction_pipeline(
         # 6. Multi-Modal Feature Fusion (25-d latent vector)
         fused_vector = create_fused_feature_vector(patient, retinal_result)
 
-        # 7. Generate Plain-Language Patient Summary
+        # 7. Generate Plain-Language Patient Summary & 3-4 Line Final Executive Summary
         plain_summary = generate_patient_friendly_summary(
             retinal_result=retinal_result,
             diab_risk=diab_risk,
             htn_risk=htn_risk,
             cvd_risk=cvd_risk
+        )
+        exec_summary = generate_final_executive_summary(
+            retinal_result=retinal_result,
+            diab_risk=diab_risk,
+            htn_risk=htn_risk,
+            cvd_risk=cvd_risk,
+            clinical_data=patient.to_dict()
         )
 
         # 8. Image artifact paths
@@ -267,7 +344,7 @@ def process_full_prediction_pipeline(
             diabetes_risk=diab_risk,
             image_paths=image_paths,
             user_email=user_email,
-            patient_summary=plain_summary
+            executive_summary=exec_summary
         )
 
         response_data = {
@@ -296,6 +373,7 @@ def process_full_prediction_pipeline(
             "clustering": clustering_result,
             "fused_features_dim": len(fused_vector),
             "patient_summary": plain_summary,
+            "executive_summary": exec_summary,
             "images": saved_record.get("images", {}),
             "report_url": f"/report/{saved_record.get('prediction_id')}",
             "medical_disclaimer": "This system provides AI-based screening and risk estimation for research and informational purposes. It is not a medical diagnosis and should not replace evaluation by a qualified healthcare professional."

@@ -11,6 +11,8 @@ from typing import Dict, Any, Tuple, Optional
 import numpy as np
 from PIL import Image
 
+from services.dr_torch_model import TorchDRModel
+
 # Suppress TF verbose logs
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 import tensorflow.compat.v1 as tf
@@ -237,7 +239,14 @@ def analyze_retinal_image(
 
     preprocessed_tensor = preprocess_retinal_image(image_path)
     model_mgr = RetinalModelManager(model_path=model_path)
+    # The Inception graph still supplies the 2048-d feature vector used by the risk models.
     probs, feature_vector = model_mgr.run_inference(preprocessed_tensor)
+
+    # DR grade comes from the fine-tuned model when one is active (see train_dr_model.py).
+    torch_cam = None
+    torch_model = TorchDRModel.get()
+    if torch_model is not None:
+        probs, torch_cam = torch_model.predict(image_path)
 
     predicted_class = int(np.argmax(probs))
     confidence = float(probs[predicted_class])
@@ -258,7 +267,10 @@ def analyze_retinal_image(
     # Extract CAM attention map
     cam_path = None
     prep_path = None
-    cam_norm = model_mgr.extract_cam(preprocessed_tensor, target_class=predicted_class)
+    if torch_cam is not None:
+        cam_norm = torch_cam
+    else:
+        cam_norm = model_mgr.extract_cam(preprocessed_tensor, target_class=predicted_class)
     
     if output_dir and os.path.exists(output_dir):
         # Save preprocessed intermediate image

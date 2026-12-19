@@ -1,0 +1,30 @@
+train 3408  val 682  test 683  device cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ep  1 loss 2.231 train_acc 0.406 val_loss 1.094 val_acc 0.566 *
+ep  2 loss 1.484 train_acc 0.572 val_loss 0.811 val_acc 0.683 *
+ep  3 loss 1.298 train_acc 0.629 val_loss 0.791 val_acc 0.698 *
+ep  4 loss 1.172 train_acc 0.680 val_loss 0.722 val_acc 0.733 *
+ep  5 loss 1.129 train_acc 0.709 val_loss 0.722 val_acc 0.742 *
+ep  6 loss 1.043 train_acc 0.750 val_loss 0.762 val_acc 0.713
+ep  7 loss 1.036 train_acc 0.752 val_loss 0.773 val_acc 0.730
+ep  8 loss 0.999 train_acc 0.777 val_loss 0.740 val_acc 0.726
+ep  9 loss 0.953 train_acc 0.794 val_loss 0.777 val_acc 0.735
+ep 10 loss 0.902 train_acc 0.810 val_loss 0.727 val_acc 0.716
+ep 11 loss 0.877 train_acc 0.834 val_loss 0.709 val_acc 0.751 *
+ep 12 loss 0.843 train_acc 0.851 val_loss 0.743 val_acc 0.714
+ep 13 loss 0.794 train_acc 0.875 val_loss 0.796 val_acc 0.710
+ep 14 loss 0.742 train_acc 0.898 val_loss 0.812 val_acc 0.723
+ep 15 loss 0.713 train_acc 0.919 val_loss 0.791 val_acc 0.717
+ep 16 loss 0.671 train_acc 0.936 val_loss 0.827 val_acc 0.702
+ep 17 loss 0.654 train_acc 0.948 val_loss 0.779 val_acc 0.743
+ep 18 loss 0.625 train_acc 0.960 val_loss 0.817 val_acc 0.739
+ep 19 loss 0.614 train_acc 0.967 val_loss 0.790 val_acc 0.720
+ep 20 loss 0.595 train_acc 0.973 val_loss 0.840 val_acc 0.733
+ep 21 loss 0.588 train_acc 0.974 val_loss 0.820 val_acc 0.732
+ep 22 loss 0.582 train_acc 0.979 val_loss 0.814 val_acc 0.748
+ep 23 loss 0.572 train_acc 0.980 val_loss 0.808 val_acc 0.738
+ep 24 loss 0.569 train_acc 0.985 val_loss 0.806 val_acc 0.738
+ep 25 loss 0.574 train_acc 0.983 val_loss 0.807 val_acc 0.743
+{"accuracy": 77.89, "quadratic_weighted_kappa": 0.8702, "referable_dr_accuracy": 91.95, "macro_auc_roc": 0.918, "test_samples_count": 683}
+by source: {'aptos': 82.28, 'eyepacs': 55.75}
+val: {'accuracy': 74.34, 'quadratic_weighted_kappa': 0.8588, 'referable_dr_accuracy': 89.88}
