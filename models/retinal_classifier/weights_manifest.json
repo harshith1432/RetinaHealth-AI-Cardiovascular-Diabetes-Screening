@@ -1,0 +1,10 @@
+{
+  "release_url": "https://github.com/harshith1432/RetinaHealth-AI-Cardiovascular-Diabetes-Screening/releases/download/dr-models-v13",
+  "files": [
+    {"name": "dr_v6_aptos_b3.pt", "sha256": "2ddc3f00b03b466c13c4a700070fd47b61e3157ce00cd2f949268ecb996db036"},
+    {"name": "dr_v8_aptos_b3_s7.pt", "sha256": "546015f669a52be1fb9f8d0d456932dc2bdd4f37060ace352c82e0e5c92b27df"},
+    {"name": "dr_v8_aptos_b2_s11.pt", "sha256": "694c5ec721abca724d7458bceeb59bddf77975ab3b8113c4a02a04219d88fe14"},
+    {"name": "dr_v10_aptos_b3_512.pt", "sha256": "7e82386a10aac97c8b02a3ebb4579549f16b0589450caff2a6567d0ecc339457"},
+    {"name": "dr_v12_aptos_b2_512.pt", "sha256": "08d2e758db2984b07915cf39061d1f45be68533c4610189e6dabd73bdce39077"}
+  ]
+}
