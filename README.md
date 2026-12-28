@@ -1,5 +1,7 @@
 # Retinal AI: Cardiovascular & Diabetes Risk Screening Platform (v4.0.0)
 
+[![CI](https://github.com/harshith1432/RetinaHealth-AI-Cardiovascular-Diabetes-Screening/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/RetinaHealth-AI-Cardiovascular-Diabetes-Screening/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Flask Version](https://img.shields.io/badge/Flask-3.0%2B-green.svg)](https://flask.palletsprojects.com/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Inception--v3-orange.svg)](https://www.tensorflow.org/)
